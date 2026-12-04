@@ -116,10 +116,29 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
       // 2 günden fazla süresi dolmuş olanları komple gizle
       .filter((m) => m.daysLeft === null || m.daysLeft >= -2)
       .sort((a, b) => {
-        // Süresi dolanları (daysLeft < 0) her zaman listenin en altına al
+        // 1. Süresi dolanları (daysLeft < 0) her zaman listenin en altına al
         const aExpired = a.daysLeft !== null && a.daysLeft < 0 ? 1 : 0;
         const bExpired = b.daysLeft !== null && b.daysLeft < 0 ? 1 : 0;
         if (aExpired !== bExpired) return aExpired - bExpired;
+
+        // 2. Belirli bir şehir seçildiyse: Seçilen şehir (0) > Online/Hibrit (1) > Diğer şehirler (2)
+        if (profile.city !== "Hepsi") {
+          const sel = profile.city.toLocaleLowerCase("tr-TR");
+          const cityRank = (ev: HackathonEvent): number => {
+            const c = ev.city.toLocaleLowerCase("tr-TR");
+            if (profile.city === "Online") {
+              if (ev.format === "online" || c === "online") return 0;
+              if (ev.format === "hybrid") return 1;
+              return 2;
+            }
+            if (c === sel || c.includes(sel)) return 0;
+            if (ev.format === "online" || c === "online" || ev.format === "hybrid") return 1;
+            return 2;
+          };
+          const rankDiff = cityRank(a.event) - cityRank(b.event);
+          if (rankDiff !== 0) return rankDiff;
+        }
+
         return (
           b.score - a.score || (a.daysLeft ?? 999) - (b.daysLeft ?? 999)
         );

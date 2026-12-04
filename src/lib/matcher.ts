@@ -104,23 +104,44 @@ export function matchEventToTeam(
   }
 
   // 3. Location & Format Fit (20 points)
-  if (event.format === "online") {
-    score += 20;
-    reasons.push("Türkiye genelinden online katılım");
-  } else if (profile.city === "Hepsi") {
-    score += profile.preferOnline ? 10 : 17;
-    reasons.push(`${event.city} (${event.format === "hybrid" ? "Hibrit" : "Fiziksel"})`);
-  } else if (
-    event.city.toLocaleLowerCase("tr-TR") ===
-    profile.city.toLocaleLowerCase("tr-TR")
-  ) {
+  const selectedCityNorm = profile.city.toLocaleLowerCase("tr-TR");
+  const eventCityNorm = event.city.toLocaleLowerCase("tr-TR");
+  const isExactCityMatch =
+    profile.city !== "Hepsi" &&
+    profile.city !== "Online" &&
+    (eventCityNorm === selectedCityNorm || eventCityNorm.includes(selectedCityNorm));
+
+  if (isExactCityMatch) {
     score += 20;
     reasons.push(`${event.city} içi fiziksel/hibrit katılım`);
-  } else if (event.format === "hybrid") {
+  } else if (profile.city === "Online") {
+    if (event.format === "online" || eventCityNorm === "online") {
+      score += 20;
+      reasons.push("Türkiye genelinden online katılım");
+    } else if (event.format === "hybrid") {
+      score += 14;
+      reasons.push(`Hibrit format (${event.city} / Online)`);
+    } else {
+      score += 2;
+      warnings.push(`Sadece ${event.city} fiziksel katılım`);
+    }
+  } else if (profile.city === "Hepsi") {
+    if (event.format === "online") {
+      score += 20;
+      reasons.push("Türkiye genelinden online katılım");
+    } else {
+      score += 17;
+      reasons.push(`${event.city} (${event.format === "hybrid" ? "Hibrit" : "Fiziksel"})`);
+    }
+  } else if (event.format === "online" || eventCityNorm === "online") {
+    // Online events are accessible from the selected city, but ranked below exact city matches
     score += 14;
+    reasons.push("Online katılım (şehrinizden katılabilirsiniz)");
+  } else if (event.format === "hybrid") {
+    score += 11;
     reasons.push(`Hibrit format (${event.city} / Online)`);
   } else {
-    score += 3;
+    score += 2;
     warnings.push(`Sadece ${event.city} fiziksel katılım`);
   }
 
