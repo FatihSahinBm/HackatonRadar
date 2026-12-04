@@ -220,6 +220,78 @@ export async function verifySubmission(
       ],
     };
   }
+  if (event.eventEndDate && event.eventEndDate < todayIso) {
+    return {
+      trustScore: 0,
+      riskLevel: "high",
+      autoRejected: true,
+      rejectReason: "Etkinlik bitiş tarihi geçmiş bir yarışma eklenemez.",
+      checks: [
+        {
+          code: "date_sanity",
+          label: "Tarih Tutarlılığı",
+          status: "fail",
+          detail: `Etkinlik bitiş tarihi (${event.eventEndDate}) geçmiş.`,
+        },
+      ],
+    };
+  }
+  if (event.eventEndDate && event.applicationDeadline > event.eventEndDate) {
+    return {
+      trustScore: 0,
+      riskLevel: "high",
+      autoRejected: true,
+      rejectReason: "Son başvuru tarihi etkinlik bitiş tarihinden sonra olamaz.",
+      checks: [
+        {
+          code: "date_sanity",
+          label: "Tarih Tutarlılığı",
+          status: "fail",
+          detail: `Son başvuru (${event.applicationDeadline}) > etkinlik bitişi (${event.eventEndDate}).`,
+        },
+      ],
+    };
+  }
+  if (
+    event.format === "in_person" &&
+    event.eventStartDate &&
+    event.applicationDeadline > event.eventStartDate
+  ) {
+    return {
+      trustScore: 0,
+      riskLevel: "high",
+      autoRejected: true,
+      rejectReason: "Yüz yüze etkinliklerde son başvuru tarihi etkinlik başlangıcından sonra olamaz.",
+      checks: [
+        {
+          code: "date_sanity",
+          label: "Tarih Tutarlılığı",
+          status: "fail",
+          detail: `Yüz yüze etkinlikte son başvuru (${event.applicationDeadline}) > başlangıç (${event.eventStartDate}).`,
+        },
+      ],
+    };
+  }
+  if (
+    /(yarı\s*final(?:ine|i\s+için|e\s+sadece|e\s+son)|kazananlar(?:ımız)?\s+belli|başvurular(?:ımız)?\s+(?:sona\s+erdi|kapandı)|kontenjan\s+doldu|applications?\s+(?:are\s+)?closed|aftermovie)/i.test(
+      `${event.title} ${event.description}`
+    )
+  ) {
+    return {
+      trustScore: 5,
+      riskLevel: "high",
+      autoRejected: true,
+      rejectReason: "Duyuru metni başvuruya açık bir yarışma yerine yarı final geri sayımı, sonuç veya kapanmış başvuru içeriyor.",
+      checks: [
+        {
+          code: "registration_status",
+          label: "Başvuru Açıklık Kontrolü",
+          status: "fail",
+          detail: "Metinde kapalı başvuru / yarı final / kazanan duyurusu sinyali tespit edildi.",
+        },
+      ],
+    };
+  }
   if (event.minTeamSize < 1 || event.maxTeamSize < event.minTeamSize || event.maxTeamSize > 20) {
     return {
       trustScore: 0,

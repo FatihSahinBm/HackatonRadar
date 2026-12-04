@@ -164,11 +164,13 @@ def fetch_itchio_jams(limit: int = 8) -> list[dict[str, Any]]:
                 host_el = card.select_one(".hosted_by a")
                 host = host_el.get_text(" ", strip=True) if host_el else "Itch.io Topluluğu"
                 date_el = card.select_one(".date_countdown")
-                start_iso = (today + dt.timedelta(days=10)).isoformat()
+                start_iso = ""
                 if date_el and date_el.get("title"):
                     m = re.search(r"(\d{4}-\d{2}-\d{2})", str(date_el["title"]))
                     if m:
                         start_iso = m.group(1)
+                if not start_iso:
+                    continue
                 slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:36]
                 results.append(
                     {
@@ -219,9 +221,16 @@ def fetch_public_telegram_channels() -> list[dict[str, Any]]:
                     text = msg.get_text("\n", strip=True)
                     if not passes_regex_pre_filter(text):
                         continue
-                    parsed = parse_with_gemini_free(caption=text, default_city="Online")
-                    if not parsed:
+                    parsed = parse_with_gemini_free(
+                        caption=text,
+                        default_city="Online",
+                        source_url=f"https://t.me/s/{ch}",
+                    )
+                    if not parsed or not parsed.get("applicationDeadline"):
                         continue
+                    deadline = parsed["applicationDeadline"]
+                    start_date = parsed.get("eventStartDate") or deadline
+                    end_date = parsed.get("eventEndDate") or start_date
                     slug_id = re.sub(r"[^a-z0-9]+", "-", f"tg-{ch}-{parsed['title'][:30]}".lower()).strip("-")
                     results.append(
                         {
@@ -231,9 +240,9 @@ def fetch_public_telegram_channels() -> list[dict[str, Any]]:
                             "type": parsed.get("type", "hackathon"),
                             "format": parsed.get("format", "online"),
                             "city": parsed.get("city", "Online"),
-                            "applicationDeadline": parsed.get("applicationDeadline", "2026-12-30"),
-                            "eventStartDate": parsed.get("eventStartDate", "2027-01-10"),
-                            "eventEndDate": parsed.get("eventEndDate", "2027-01-11"),
+                            "applicationDeadline": deadline,
+                            "eventStartDate": start_date,
+                            "eventEndDate": end_date,
                             "minTeamSize": int(parsed.get("minTeamSize", 1)),
                             "maxTeamSize": int(parsed.get("maxTeamSize", 4)),
                             "eligibility": parsed.get("eligibility", "all"),

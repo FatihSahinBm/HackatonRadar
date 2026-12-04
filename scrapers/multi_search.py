@@ -16,7 +16,12 @@ from typing import Any
 
 import httpx
 
-from vlm_parser import parse_with_gemini_free, passes_regex_pre_filter
+from vlm_parser import (
+    fetch_page_context,
+    is_valid_event_url,
+    parse_with_gemini_free,
+    passes_regex_pre_filter,
+)
 
 
 def _infer_platform(url: str, fallback: str) -> tuple[str, str]:
@@ -38,8 +43,16 @@ def _infer_platform(url: str, fallback: str) -> tuple[str, str]:
     return fallback, fallback
 
 
-def _to_event(parsed: dict[str, Any], url: str, fallback_title: str, fallback_desc: str, fallback_platform: str) -> dict[str, Any]:
+def _to_event(parsed: dict[str, Any], url: str, fallback_title: str, fallback_desc: str, fallback_platform: str) -> dict[str, Any] | None:
+    deadline = parsed.get("applicationDeadline")
+    if not deadline:
+        return None
+    start_date = parsed.get("eventStartDate") or deadline
+    end_date = parsed.get("eventEndDate") or start_date
     platform, handle = _infer_platform(url, fallback_platform)
+    organizer = parsed.get("organizer") or handle
+    if handle == fallback_platform and organizer:
+        handle = organizer
     title = parsed.get("title") or fallback_title[:72]
     slug_id = re.sub(r"[^a-z0-9]+", "-", f"disc-{title[:38]}".lower()).strip("-")
     return {
@@ -49,9 +62,9 @@ def _to_event(parsed: dict[str, Any], url: str, fallback_title: str, fallback_de
         "type": parsed.get("type") or "hackathon",
         "format": parsed.get("format") or "online",
         "city": parsed.get("city") or "Online",
-        "applicationDeadline": parsed.get("applicationDeadline") or "2026-12-30",
-        "eventStartDate": parsed.get("eventStartDate") or "2027-01-10",
-        "eventEndDate": parsed.get("eventEndDate") or "2027-01-11",
+        "applicationDeadline": deadline,
+        "eventStartDate": start_date,
+        "eventEndDate": end_date,
         "minTeamSize": int(parsed.get("minTeamSize") or 1),
         "maxTeamSize": int(parsed.get("maxTeamSize") or 4),
         "eligibility": parsed.get("eligibility") or "all",
@@ -108,12 +121,25 @@ def fetch_via_tavily() -> list[dict[str, Any]]:
                     seen_urls.add(url)
                     title = str(item.get("title") or "")
                     content = str(item.get("content") or "")
-                    text = f"{title}\n{content}"
+                    ctx = fetch_page_context(url, fallback_text=f"{title}\n{content}")
+                    final_url = ctx["final_url"]
+                    url_ok, url_reason = is_valid_event_url(final_url)
+                    if not url_ok:
+                        print(f"[Tavily RED] Geçersiz URL ({url_reason}): {final_url[:80]}")
+                        continue
+                    text = ctx["text"]
                     if not passes_regex_pre_filter(text):
                         continue
-                    parsed = parse_with_gemini_free(caption=text, default_city="Online")
+                    parsed = parse_with_gemini_free(
+                        caption=text,
+                        default_city="Online",
+                        published_at=ctx["published_at"] or (str(item.get("published_date") or "")[:10] or None),
+                        source_url=final_url,
+                    )
                     if parsed:
-                        collected.append(_to_event(parsed, url, title, content, "kommunity"))
+                        ev = _to_event(parsed, final_url, title, content, "kommunity")
+                        if ev:
+                            collected.append(ev)
     except Exception as exc:
         print(f"[Tavily] Hata: {exc}")
 
@@ -164,12 +190,26 @@ def fetch_via_exa() -> list[dict[str, Any]]:
                     seen_urls.add(url)
                     title = str(item.get("title") or "")
                     content = str(item.get("text") or "")
-                    text = f"{title}\n{content}"
+                    ctx = fetch_page_context(url, fallback_text=f"{title}\n{content}")
+                    final_url = ctx["final_url"]
+                    url_ok, url_reason = is_valid_event_url(final_url)
+                    if not url_ok:
+                        print(f"[Exa RED] Geçersiz URL ({url_reason}): {final_url[:80]}")
+                        continue
+                    text = ctx["text"]
                     if not passes_regex_pre_filter(text):
                         continue
-                    parsed = parse_with_gemini_free(caption=text, default_city="Online")
+                    pub_date = ctx["published_at"] or (str(item.get("publishedDate") or "")[:10] or None)
+                    parsed = parse_with_gemini_free(
+                        caption=text,
+                        default_city="Online",
+                        published_at=pub_date,
+                        source_url=final_url,
+                    )
                     if parsed:
-                        collected.append(_to_event(parsed, url, title, content, "coderspace"))
+                        ev = _to_event(parsed, final_url, title, content, "coderspace")
+                        if ev:
+                            collected.append(ev)
     except Exception as exc:
         print(f"[Exa] Hata: {exc}")
 

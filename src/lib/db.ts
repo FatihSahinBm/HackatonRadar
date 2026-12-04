@@ -25,20 +25,62 @@ function hasVercelBlob(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
+const HARD_CLOSED_EVENT_REGEX =
+  /(yarı\s*final(?:ine|i\s+için|e\s+sadece|e\s+son)|finale\s+(?:sadece|son)\s+\d+|finalistler(?:imiz)?\s+(?:belli|açıklandı)|kazananlar(?:ımız)?\s+(?:belli|açıklandı)|başvurular(?:ımız)?\s+(?:sona\s+erdi|kapandı|tamamlandı)|kontenjan(?:ımız)?\s+doldu|applications?\s+(?:are\s+)?closed|mentorlar[ıi](?:mız)?\s+karşınızda|aftermovie)/i;
+
+function parseIsoDayUtc(iso?: string): number | null {
+  if (!iso) return null;
+  const parts = iso.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+}
+
+function isCommunityApprovedEvent(ev: HackathonEvent): boolean {
+  return (
+    ev.id.startsWith("sub-") ||
+    ev.sourcePlatform === "community_submit" ||
+    ev.sourcePlatform === "organizer_portal"
+  );
+}
+
 function isWithinListingWindow(ev: HackathonEvent): boolean {
-  if (!ev.applicationDeadline) return true;
+  if (!ev.applicationDeadline) return false;
+
   const trNow = new Date(Date.now() + 3 * 60 * 60 * 1000);
   const todayMidnight = Date.UTC(
     trNow.getUTCFullYear(),
     trNow.getUTCMonth(),
     trNow.getUTCDate()
   );
-  const parts = ev.applicationDeadline.slice(0, 10).split("-").map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return true;
-  const targetMidnight = Date.UTC(parts[0], parts[1] - 1, parts[2]);
-  const diffDays = Math.round((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+
+  const deadlineMs = parseIsoDayUtc(ev.applicationDeadline);
+  if (deadlineMs === null) return false;
+  const diffDays = Math.round((deadlineMs - todayMidnight) / (1000 * 60 * 60 * 24));
   // Hide completely once more than 2 days have passed after deadline
-  return diffDays >= -2;
+  if (diffDays < -2) return false;
+
+  // Hide events whose end date already passed (> 2 days ago) or with impossible date order
+  const startMs = parseIsoDayUtc(ev.eventStartDate);
+  const endMs = parseIsoDayUtc(ev.eventEndDate);
+  if (endMs !== null) {
+    const endDiffDays = Math.round((endMs - todayMidnight) / (1000 * 60 * 60 * 24));
+    if (endDiffDays < -2) return false;
+    if (deadlineMs > endMs) return false;
+  }
+  if (ev.format === "in_person" && startMs !== null && deadlineMs > startMs) {
+    return false;
+  }
+
+  // Block broken Google redirect URLs and closed/countdown/recap announcements
+  const lowUrl = (ev.applyUrl || "").toLowerCase();
+  if (lowUrl.includes("google.com/goto") || lowUrl.includes("google.com/url")) {
+    return false;
+  }
+  if (HARD_CLOSED_EVENT_REGEX.test(`${ev.title} ${ev.description}`)) {
+    return false;
+  }
+
+  return true;
 }
 
 function mergeEvents(
@@ -117,12 +159,11 @@ async function readEventsFromVercelBlob(): Promise<HackathonEvent[]> {
     EVENTS_BLOB_PATH,
     null
   );
-  if (!stored) {
-    const initial = seedEvents as HackathonEvent[];
-    await writeJsonBlob(EVENTS_BLOB_PATH, initial);
-    return initial;
-  }
-  return mergeEvents(stored, seedEvents as HackathonEvent[]);
+  // Treat src/data/events.json as source of truth for automated/scraped events;
+  // only merge admin-approved community submissions from Blob so stale scraped
+  // entries deleted from events.json never resurrect.
+  const communityApproved = (stored || []).filter(isCommunityApprovedEvent);
+  return mergeEvents(communityApproved, seedEvents as HackathonEvent[]);
 }
 
 export async function listEventsFromDb(): Promise<{
@@ -189,9 +230,12 @@ export async function saveEventToDb(
 
   if (hasVercelBlob()) {
     try {
-      const current = await readEventsFromVercelBlob();
-      const updated = mergeEvents([event], current);
-      await writeJsonBlob(EVENTS_BLOB_PATH, updated);
+      const stored = await readJsonBlob<HackathonEvent[]>(EVENTS_BLOB_PATH, []);
+      const communityOnly = stored.filter(
+        (item) => isCommunityApprovedEvent(item) && item.id !== event.id
+      );
+      communityOnly.unshift(event);
+      await writeJsonBlob(EVENTS_BLOB_PATH, communityOnly);
       return { persisted: true, storageMode: "vercel_blob" };
     } catch (err) {
       console.error("[VercelBlob] Save failed:", err);

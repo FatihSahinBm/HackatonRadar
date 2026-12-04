@@ -20,7 +20,12 @@ from typing import Any
 import httpx
 from bs4 import BeautifulSoup
 
-from vlm_parser import parse_with_gemini_free, passes_regex_pre_filter
+from vlm_parser import (
+    fetch_page_context,
+    is_valid_event_url,
+    parse_with_gemini_free,
+    passes_regex_pre_filter,
+)
 
 CLUBS_FILE = Path(__file__).resolve().parent.parent / "src" / "data" / "instagram_clubs.json"
 
@@ -87,8 +92,13 @@ def _process_raw_ig_record(
     bio_url: str,
     club_map: dict[str, dict[str, Any]],
     source_platform: str,
+    published_at: str | None = None,
 ) -> dict[str, Any] | None:
     if not passes_regex_pre_filter(caption):
+        return None
+
+    url_ok, _ = is_valid_event_url(post_url)
+    if not url_ok:
         return None
 
     club_meta = club_map.get(handle, {})
@@ -98,13 +108,23 @@ def _process_raw_ig_record(
         caption=caption,
         image_url=image_url,
         default_city=default_city,
+        published_at=published_at,
+        source_url=post_url,
     )
     if not parsed:
         return None
 
+    deadline = parsed.get("applicationDeadline")
+    if not deadline:
+        return None
+    start_date = parsed.get("eventStartDate") or deadline
+    end_date = parsed.get("eventEndDate") or start_date
+
     apply_url = post_url
     if parsed.get("requiresBioLink") and bio_url:
-        apply_url = resolve_bio_apply_link(bio_url) or post_url
+        resolved = resolve_bio_apply_link(bio_url)
+        if resolved and is_valid_event_url(resolved)[0]:
+            apply_url = resolved
 
     slug_id = re.sub(r"[^a-z0-9]+", "-", f"ig-{handle}-{parsed['title'][:32]}".lower()).strip("-")
     return {
@@ -114,9 +134,9 @@ def _process_raw_ig_record(
         "type": parsed.get("type") or "hackathon",
         "format": parsed.get("format") or "in_person",
         "city": parsed.get("city") or default_city,
-        "applicationDeadline": parsed.get("applicationDeadline") or "2026-12-30",
-        "eventStartDate": parsed.get("eventStartDate") or "2027-01-10",
-        "eventEndDate": parsed.get("eventEndDate") or "2027-01-11",
+        "applicationDeadline": deadline,
+        "eventStartDate": start_date,
+        "eventEndDate": end_date,
         "minTeamSize": int(parsed.get("minTeamSize") or 1),
         "maxTeamSize": int(parsed.get("maxTeamSize") or 4),
         "eligibility": parsed.get("eligibility") or "university",
@@ -175,6 +195,7 @@ def _fetch_via_apify(token: str, todays_clubs: list[dict[str, Any]], posts_per_c
                 caption = str(item.get("caption") or "")
                 post_url = str(item.get("url") or f"https://instagram.com/{handle}")
                 image_url = item.get("displayUrl")
+                ts_raw = str(item.get("timestamp") or "")[:10] or None
                 if passes_regex_pre_filter(caption):
                     passed_filter += 1
                 ev = _process_raw_ig_record(
@@ -185,6 +206,7 @@ def _fetch_via_apify(token: str, todays_clubs: list[dict[str, Any]], posts_per_c
                     bio_url="",
                     club_map=club_map,
                     source_platform="instagram_brightdata",
+                    published_at=ts_raw,
                 )
                 if ev:
                     collected.append(ev)
@@ -230,6 +252,7 @@ def _fetch_via_brightdata(token: str, todays_clubs: list[dict[str, Any]], posts_
                 post_url = str(rec.get("url") or f"https://instagram.com/{handle}")
                 image_url = rec.get("photos", [None])[0] if isinstance(rec.get("photos"), list) else rec.get("thumbnail")
                 bio_url = str(rec.get("external_url") or "")
+                ts_raw = str(rec.get("date_posted") or rec.get("timestamp") or "")[:10] or None
                 ev = _process_raw_ig_record(
                     handle=handle,
                     caption=caption,
@@ -238,6 +261,7 @@ def _fetch_via_brightdata(token: str, todays_clubs: list[dict[str, Any]], posts_
                     bio_url=bio_url,
                     club_map=club_map,
                     source_platform="instagram_brightdata",
+                    published_at=ts_raw,
                 )
                 if ev:
                     collected.append(ev)
@@ -274,19 +298,34 @@ def _fetch_via_serper_discovery(api_key: str) -> list[dict[str, Any]]:
                     title = str(item.get("title") or "")
                     snippet = str(item.get("snippet") or "")
                     link = str(item.get("link") or "")
-                    text = f"{title}\n{snippet}"
+                    # Verify real page content & canonical URL (prevents SERP snippet mismatch & redirect URLs)
+                    ctx = fetch_page_context(link, fallback_text=f"{title}\n{snippet}")
+                    final_link = ctx["final_url"]
+                    url_ok, url_reason = is_valid_event_url(final_link)
+                    if not url_ok:
+                        print(f"[Serper RED] Geçersiz URL ({url_reason}): {final_link[:80]}")
+                        continue
+                    text = ctx["text"]
                     if not passes_regex_pre_filter(text):
                         continue
-                    parsed = parse_with_gemini_free(caption=text, default_city="Online")
-                    if not parsed:
+                    parsed = parse_with_gemini_free(
+                        caption=text,
+                        default_city="Online",
+                        published_at=ctx["published_at"],
+                        source_url=final_link,
+                    )
+                    if not parsed or not parsed.get("applicationDeadline"):
                         continue
+                    deadline = parsed["applicationDeadline"]
+                    start_date = parsed.get("eventStartDate") or deadline
+                    end_date = parsed.get("eventEndDate") or start_date
                     slug_id = re.sub(r"[^a-z0-9]+", "-", f"serp-{parsed['title'][:36]}".lower()).strip("-")
                     detected_platform = platform
-                    if "techcareer.net" in link:
+                    if "techcareer.net" in final_link:
                         detected_platform = "techcareer"
-                    elif "kommunity.com" in link:
+                    elif "kommunity.com" in final_link:
                         detected_platform = "kommunity"
-                    elif "coderspace.io" in link:
+                    elif "coderspace.io" in final_link:
                         detected_platform = "coderspace"
                     collected.append(
                         {
@@ -296,19 +335,19 @@ def _fetch_via_serper_discovery(api_key: str) -> list[dict[str, Any]]:
                             "type": parsed.get("type") or "hackathon",
                             "format": parsed.get("format") or "in_person",
                             "city": parsed.get("city") or "Online",
-                            "applicationDeadline": parsed.get("applicationDeadline") or "2026-12-30",
-                            "eventStartDate": parsed.get("eventStartDate") or "2027-01-10",
-                            "eventEndDate": parsed.get("eventEndDate") or "2027-01-11",
+                            "applicationDeadline": deadline,
+                            "eventStartDate": start_date,
+                            "eventEndDate": end_date,
                             "minTeamSize": int(parsed.get("minTeamSize") or 1),
                             "maxTeamSize": int(parsed.get("maxTeamSize") or 4),
                             "eligibility": parsed.get("eligibility") or "all",
                             "skills": parsed.get("skills") or ["ai_ml", "web_mobile"],
                             "prizeSummary": parsed.get("prizeSummary") or "Duyuruda belirtilmiştir",
                             "prizeTypes": parsed.get("prizeTypes") or ["certificate"],
-                            "applyUrl": link,
+                            "applyUrl": final_link,
                             "sourcePlatform": detected_platform,
                             "sourceHandle": handle_label,
-                            "sourceUrl": link,
+                            "sourceUrl": final_link,
                             "description": parsed.get("description") or snippet[:180],
                             "isVerified": True,
                             "updatedAt": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),

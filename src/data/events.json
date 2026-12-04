@@ -1,33 +1,5 @@
 [
   {
-    "id": "disc-student-hackathon",
-    "title": "Student Hackathon",
-    "organizer": "YTU Startup House & Meta",
-    "type": "hackathon",
-    "format": "in_person",
-    "city": "İstanbul",
-    "applicationDeadline": "2026-12-03",
-    "eventStartDate": "2026-12-04",
-    "eventEndDate": "2026-12-06",
-    "minTeamSize": 3,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ai_ml"
-    ],
-    "prizeSummary": "48 saatte yapay zeka tabanlı çalışan ürün geliştirme fırsatı",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://tr.linkedin.com/posts/ytustartuphouse_ytustartuphouse-meta-aibuilderst%C3%BCrkiye-activity-7519323171800637440-QPd_",
-    "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
-    "sourceUrl": "https://tr.linkedin.com/posts/ytustartuphouse_ytustartuphouse-meta-aibuilderst%C3%BCrkiye-activity-7519323171800637440-QPd_",
-    "description": "YTU Startup House ve Meta iş birliğiyle düzenlenen Student Hackathon, öğrencilerin 48 saat içinde yapay zeka odaklı çalışan ürünler geliştirmesini hedefleyen yüz yüze bir yarışmadır.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:49:11.636077Z"
-  },
-  {
     "id": "ctftime-3450",
     "title": "x3CTF 2026",
     "organizer": "x3CTF",
@@ -51,37 +23,9 @@
     "sourcePlatform": "ctftime",
     "sourceHandle": "CTFtime",
     "sourceUrl": "https://ctftime.org/event/3450/",
-    "description": "x3CTF is a cute little jeopardy-style CTF with web, pwn, rev, crypto, and misc challs!  x3CTF 2026 will run from Dec 4th 18:00 UTC until Dec 6th 18:00 UTC (48h). Be on the website a few minu",
+    "description": "x3CTF is a cute little jeopardy-style CTF with web, pwn, rev, crypto, and misc challs! x3CTF 2026 will run from Dec 4th 18:00 UTC until Dec 6th 18:00 UTC (48h).",
     "isVerified": true,
-    "updatedAt": "2026-12-04T16:31:01.397748Z"
-  },
-  {
-    "id": "disc-dijital-iddetle-m-cadele-hackathonu",
-    "title": "Dijital Şiddetle Mücadele Hackathonu",
-    "organizer": "Uçan Süpürge Vakfı",
-    "type": "hackathon",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-04",
-    "eventStartDate": "2027-01-10",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ideathon_biz"
-    ],
-    "prizeSummary": "Belirtilmemiş",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://www.sivildusun.net/dijital-siddetle-mucadele-hackathonu-icin-basvurular-acildi/",
-    "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
-    "sourceUrl": "https://www.sivildusun.net/dijital-siddetle-mucadele-hackathonu-icin-basvurular-acildi/",
-    "description": "18-24 yaş aralığındaki gençlerin çevrim içi bir araya gelerek dijital şiddete karşı savunuculuk kampanyaları geliştireceği bir hackathondur.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:49:35.589262Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
     "id": "ctftime-3480",
@@ -107,9 +51,9 @@
     "sourcePlatform": "ctftime",
     "sourceHandle": "CTFtime",
     "sourceUrl": "https://ctftime.org/event/3480/",
-    "description": "Team bi0s invites you to our prestigious bi0sCTF 2026, a premier hacking event designed for hackers of all generations. We are dedicated to crafting challenges that incorporate the latest vu",
+    "description": "Team bi0s invites you to bi0sCTF 2026, a premier jeopardy-style cybersecurity CTF featuring web, crypto, pwn, reversing and forensics challenges.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T16:31:01.397748Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
     "id": "ctftime-3519",
@@ -122,7 +66,7 @@
     "eventStartDate": "2026-12-05",
     "eventEndDate": "2026-12-07",
     "minTeamSize": 1,
-    "maxTeamSize": 5,
+    "maxTeamSize": 6,
     "eligibility": "all",
     "skills": [
       "cyber_ctf"
@@ -135,9 +79,9 @@
     "sourcePlatform": "ctftime",
     "sourceHandle": "CTFtime",
     "sourceUrl": "https://ctftime.org/event/3519/",
-    "description": "OpenPandora Arena's first public event. Story-driven jeopardy challenges built from real CTF war stories — crypto, forensics, reversing, web, pwn and misc. Teams of up to 6. New players welc",
+    "description": "OpenPandora Arena's first public event. Story-driven jeopardy challenges built from real CTF war stories — crypto, forensics, reversing, web, pwn and misc. Teams of up to 6.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T16:31:01.397748Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
     "id": "disc-cosmopol-hackathon",
@@ -160,41 +104,13 @@
     "prizeTypes": [
       "cash"
     ],
-    "applyUrl": "https://bilgisayarbilimleri-fen.istanbul.edu.tr/tr/duyuru/cosmopol-hackathon-basvurulari-4500370063005900760056007700650074006C00500039007900700046006200610041004F003200370077003200",
+    "applyUrl": "https://cosmopolhackathon.com/",
     "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
+    "sourceHandle": "İstanbul Üniversitesi",
     "sourceUrl": "https://bilgisayarbilimleri-fen.istanbul.edu.tr/tr/duyuru/cosmopol-hackathon-basvurulari-4500370063005900760056007700650074006C00500039007900700046006200610041004F003200370077003200",
-    "description": "İstanbul Üniversitesi'nde 12 saat sürecek Cosmopol Hackathon'da 20 takım fikirlerini hayata geçirmek için yarışacak ve toplam 90.000 ₺ ödül havuzu sahiplerini bulacak.",
+    "description": "İstanbul Üniversitesi Beyazıt Kampüsü'nde 12 Aralık'ta gerçekleşecek 12 saatlik Cosmopol Hackathon için son başvuru 5 Aralık 23:59. 18-25 yaş aralığına açık, toplam 90.000 ₺ ödül.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:55.298920Z"
-  },
-  {
-    "id": "disc-yazgi-t-hackathon",
-    "title": "YAZGİT Hackathon",
-    "organizer": "Ankara Üniversitesi Yapay Zeka ve Görüntü İşleme Topluluğu",
-    "type": "hackathon",
-    "format": "in_person",
-    "city": "Ankara",
-    "applicationDeadline": "2026-12-10",
-    "eventStartDate": "2026-12-11",
-    "eventEndDate": "2026-12-12",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ai_ml"
-    ],
-    "prizeSummary": "1. 30.000 TL, 2. 20.000 TL, 3. 10.000 TL",
-    "prizeTypes": [
-      "cash"
-    ],
-    "applyUrl": "https://tr.linkedin.com/posts/au-yazgit_yazgit-hackathon-yapayzeka-activity-7520885763358568449-TWLg",
-    "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
-    "sourceUrl": "https://tr.linkedin.com/posts/au-yazgit_yazgit-hackathon-yapayzeka-activity-7520885763358568449-TWLg",
-    "description": "Ankara Üniversitesi Yapay Zeka ve Görüntü İşleme Topluluğu tarafından düzenlenen 24 saatlik YAZGİT Hackathon'da yenilikçi çözümler üretmek için yarışın.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:49:04.411069Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
     "id": "ctftime-3367",
@@ -220,38 +136,9 @@
     "sourcePlatform": "ctftime",
     "sourceHandle": "CTFtime",
     "sourceUrl": "https://ctftime.org/event/3367/",
-    "description": "niteCTF, hosted by Cryptonite, is designed to help students explore new & diverse areas of cybersecurity while providing a platform for experienced players to sharpen their skills. The CTF f",
+    "description": "niteCTF, hosted by Cryptonite, is designed to help students explore new & diverse areas of cybersecurity while providing a platform for experienced players to sharpen their skills.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T16:31:01.397748Z"
-  },
-  {
-    "id": "turkcyber-ctf-2026",
-    "title": "Anatolia Winter CTF 2026 (Jeopardy)",
-    "organizer": "YTÜ & Hacettepe Siber Güvenlik Toplulukları",
-    "type": "ctf",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-12",
-    "eventStartDate": "2026-12-13",
-    "eventEndDate": "2026-12-14",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "cyber_ctf"
-    ],
-    "prizeSummary": "45.000 TL + OSCP/eJPT Eğitim Kuponları",
-    "prizeTypes": [
-      "cash",
-      "certificate"
-    ],
-    "applyUrl": "https://ctftime.org/event/list/upcoming",
-    "sourcePlatform": "ctftime",
-    "sourceHandle": "CTFtime",
-    "sourceUrl": "https://ctftime.org/event/list/upcoming",
-    "description": "Web, Pwn, Reverse Engineering, Crypto ve Forensics kategorilerinde 36 saatlik CTFtime puanlı ulusal siber güvenlik yarışması.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T13:15:00Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
     "id": "ctftime-3498",
@@ -277,76 +164,14 @@
     "sourcePlatform": "ctftime",
     "sourceHandle": "CTFtime",
     "sourceUrl": "https://ctftime.org/event/3498/",
-    "description": "Hey! You there! Do you like programming? Do you like puzzles? Do you like... money?  Leo's 20th Birthday Bash is a 24-hour online team contest that's competitive-programming-ish, CTF-ish, ma",
+    "description": "Leo's 20th Birthday Bash is a 24-hour online team contest blending competitive programming, puzzles and CTF challenges.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T16:31:01.397748Z"
-  },
-  {
-    "id": "odtu-winter-gamejam-2026",
-    "title": "ODTÜ ATOM & GATES Kış Game Jam 2026",
-    "organizer": "ODTÜ Teknokent ATOM",
-    "type": "game_jam",
-    "format": "hybrid",
-    "city": "Ankara",
-    "applicationDeadline": "2026-12-15",
-    "eventStartDate": "2026-12-19",
-    "eventEndDate": "2026-12-21",
-    "minTeamSize": 1,
-    "maxTeamSize": 5,
-    "eligibility": "all",
-    "skills": [
-      "game_dev",
-      "ai_ml"
-    ],
-    "prizeSummary": "75.000 TL + ATOM Ön Kuluçka Desteği",
-    "prizeTypes": [
-      "cash",
-      "internship"
-    ],
-    "applyUrl": "https://itch.io/jams",
-    "sourcePlatform": "itchio",
-    "sourceHandle": "odtu-atom",
-    "sourceUrl": "https://itch.io/jams",
-    "description": "Ankara ODTÜ Teknokent'te fiziksel ve Türkiye genelinden Itch.io üzerinden online katılıma açık 48 saatlik oyun geliştirme maratonu.",
-    "isVerified": true,
-    "deadlineExtended": true,
-    "updatedAt": "2026-12-04T14:30:00Z"
-  },
-  {
-    "id": "boun-iot-smartcampus-2026",
-    "title": "Boğaziçi Akıllı Kampüs & IoT Donanım Hackathon",
-    "organizer": "Boğaziçi IEEE & Teknopark",
-    "type": "hackathon",
-    "format": "in_person",
-    "city": "İstanbul",
-    "applicationDeadline": "2026-12-16",
-    "eventStartDate": "2026-12-21",
-    "eventEndDate": "2026-12-22",
-    "minTeamSize": 3,
-    "maxTeamSize": 5,
-    "eligibility": "university",
-    "skills": [
-      "hardware_iot",
-      "web_mobile",
-      "ai_ml"
-    ],
-    "prizeSummary": "60.000 TL + Raspberry Pi / ESP32 Kitleri",
-    "prizeTypes": [
-      "cash",
-      "hardware"
-    ],
-    "applyUrl": "https://instagram.com/ieee_boun",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "@ieee_boun",
-    "sourceUrl": "https://instagram.com/ieee_boun",
-    "description": "Enerji verimliliği ve akıllı kampüs sensör ağları üzerine donanım kitlerinin sağlandığı 36 saatlik fiziksel yarışma.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T11:30:00Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
     "id": "ctftime-3475",
     "title": "BSides Algiers 2026",
-    "organizer": "sarrus",
+    "organizer": "Shellmates",
     "type": "ctf",
     "format": "online",
     "city": "Online",
@@ -367,535 +192,100 @@
     "sourcePlatform": "ctftime",
     "sourceHandle": "CTFtime",
     "sourceUrl": "https://ctftime.org/event/3475/",
-    "description": "BSides Algiers 2026 CTF, a jeopardy-style CTF featuring intermediate to extreme challenges on reverse-engineering, binary exploitation, cryptography, web security and more.  Organized by She",
+    "description": "BSides Algiers 2026 CTF, a jeopardy-style CTF featuring intermediate to extreme challenges on reverse-engineering, binary exploitation, cryptography and web security.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T16:31:01.397748Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
-    "id": "itu-ai-hackathon-2026",
-    "title": "İTÜ Yapay Zeka & Agentic AI Hackathon'26",
-    "organizer": "İTÜ Yapay Zeka Kulübü & IEEE İTÜ",
-    "type": "hackathon",
-    "format": "in_person",
-    "city": "İstanbul",
-    "applicationDeadline": "2026-12-18",
-    "eventStartDate": "2026-12-26",
-    "eventEndDate": "2026-12-27",
-    "minTeamSize": 2,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ai_ml",
-      "web_mobile",
-      "data_science"
-    ],
-    "prizeSummary": "150.000 TL Nakit + Bulut Kredisi + Staj",
-    "prizeTypes": [
-      "cash",
-      "internship"
-    ],
-    "applyUrl": "https://kommunity.com/itu-ai-club",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "@ituaiclub",
-    "sourceUrl": "https://instagram.com/ituaiclub",
-    "description": "48 saat boyunca otonom yapay zeka ajanları ve gerçek dünya problemlerine LLM çözümleri geliştirilen fiziksel üniversite hackathon'u.",
-    "isVerified": true,
-    "deadlineExtended": false,
-    "updatedAt": "2026-12-04T15:00:00Z"
-  },
-  {
-    "id": "gdg-izmir-build-with-ai-2026",
-    "title": "GDG İzmir & İYTE Build with AI Ideathon",
-    "organizer": "GDG İzmir & GDG on Campus İYTE",
-    "type": "ideathon",
-    "format": "in_person",
-    "city": "İzmir",
-    "applicationDeadline": "2026-12-20",
-    "eventStartDate": "2026-12-27",
-    "eventEndDate": "2026-12-27",
-    "minTeamSize": 2,
-    "maxTeamSize": 5,
-    "eligibility": "university",
-    "skills": [
-      "ideathon_biz",
-      "ai_ml",
-      "web_mobile"
-    ],
-    "prizeSummary": "30.000 TL + Google Cloud Kredileri + Mentorluk",
-    "prizeTypes": [
-      "cash",
-      "certificate"
-    ],
-    "applyUrl": "https://gdg.community.dev/",
-    "sourcePlatform": "gdg_bevy",
-    "sourceHandle": "GDG İzmir",
-    "sourceUrl": "https://gdg.community.dev/",
-    "description": "Sürdürülebilir şehirler ve eğitim teknolojileri odağında 1 günlük yoğun fikir geliştirme ve prototipleme ideathon'u.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T12:45:00Z"
-  },
-  {
-    "id": "akbank-fintech-hack-2026",
-    "title": "Fintech & Açık Bankacılık Ulusal Hackathon",
-    "organizer": "Coderspace x Bankacılık İnovasyon Merkezi",
+    "id": "disc-t3-gemstone-challenge",
+    "title": "T3 Gemstone Challenge",
+    "organizer": "T3 Vakfı",
     "type": "hackathon",
     "format": "online",
     "city": "Online",
-    "applicationDeadline": "2026-12-22",
-    "eventStartDate": "2027-01-08",
-    "eventEndDate": "2027-01-10",
-    "minTeamSize": 2,
+    "applicationDeadline": "2026-12-20",
+    "eventStartDate": "2026-12-20",
+    "eventEndDate": "2026-12-20",
+    "minTeamSize": 1,
     "maxTeamSize": 4,
     "eligibility": "all",
     "skills": [
-      "web3_fintech",
-      "web_mobile",
-      "ai_ml"
-    ],
-    "prizeSummary": "250.000 TL Toplam Ödül Havuzu",
-    "prizeTypes": [
-      "cash",
-      "internship"
-    ],
-    "applyUrl": "https://coderspace.io/etkinlikler",
-    "sourcePlatform": "coderspace",
-    "sourceUrl": "https://coderspace.io/etkinlikler",
-    "description": "Ödeme sistemleri, gömülü finans ve yapay zeka destekli kişisel finans ürünleri geliştirmeye odaklı online hackathon.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T14:00:00Z"
-  },
-  {
-    "id": "lise-genc-mucitler-ideathon-2026",
-    "title": "Genç Girişimciler & Lise Teknoloji Ideathon'u",
-    "organizer": "Bilişim Vadisi & Gençlik Teknoloji Ağı",
-    "type": "ideathon",
-    "format": "hybrid",
-    "city": "Kocaeli",
-    "applicationDeadline": "2026-12-24",
-    "eventStartDate": "2027-01-09",
-    "eventEndDate": "2027-01-10",
-    "minTeamSize": 2,
-    "maxTeamSize": 4,
-    "eligibility": "high_school",
-    "skills": [
-      "ideathon_biz",
-      "web_mobile",
+      "ai_ml",
       "hardware_iot"
     ],
-    "prizeSummary": "40.000 TL Eğitim Bursu + Tablet",
-    "prizeTypes": [
-      "cash",
-      "hardware"
-    ],
-    "applyUrl": "https://kommunity.com",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "@bilisimvadisitr",
-    "sourceUrl": "https://instagram.com/bilisimvadisitr",
-    "description": "Lise öğrencilerinin çevre, eğitim ve yapay zeka alanlarında yenilikçi fikirlerini sunacağı mentor destekli ideathon.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T10:20:00Z"
-  },
-  {
-    "id": "techcareer-datathon-2026",
-    "title": "E-Ticaret Talep Tahmini Datathon 2026",
-    "organizer": "Techcareer.net",
-    "type": "datathon",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-28",
-    "eventStartDate": "2027-01-04",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 3,
-    "eligibility": "all",
-    "skills": [
-      "data_science",
-      "ai_ml"
-    ],
-    "prizeSummary": "100.000 TL + Veri Bilimi Ekibi Mülakat Hakkı",
-    "prizeTypes": [
-      "cash",
-      "internship"
-    ],
-    "applyUrl": "https://www.techcareer.net/hackathon",
-    "sourcePlatform": "techcareer",
-    "sourceUrl": "https://www.techcareer.net/hackathon",
-    "description": "Gerçek zaman serisi e-ticaret veri seti üzerinde 1 haftalık modelleme ve Kaggle tarzı liderlik tablosu yarışması.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T12:00:00Z"
-  },
-  {
-    "id": "eskisehir-indie-jam-2026",
-    "title": "Anadolu Indie Game Jam #5",
-    "organizer": "ESTÜ Oyun Geliştirme Kulübü",
-    "type": "game_jam",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2027-01-16",
-    "eventEndDate": "2027-01-18",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "game_dev"
-    ],
-    "prizeSummary": "Steam Direct Kredisi + Ekipman Ödülleri",
-    "prizeTypes": [
-      "hardware",
-      "certificate"
-    ],
-    "applyUrl": "https://itch.io/jams",
-    "sourcePlatform": "telegram",
-    "sourceHandle": "t.me/tr_gamedev_duyuru",
-    "sourceUrl": "https://itch.io/jams",
-    "description": "Bağımsız oyun geliştiricileri, sanatçılar ve ses tasarımcıları için 48 saatlik Türkçe temalı online game jam.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T11:00:00Z"
-  },
-  {
-    "id": "serp-greece-t-rkiye-hackathon-2026",
-    "title": "Greece–Türkiye Hackathon 2026",
-    "organizer": "Tech Istanbul",
-    "type": "hackathon",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2027-01-10",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "web_mobile",
-      "ai_ml"
-    ],
     "prizeSummary": "Belirtilmemiş",
     "prizeTypes": [
       "certificate"
     ],
-    "applyUrl": "https://www.instagram.com/p/DgE_w2TjW_I/",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "Instagram Keşif",
-    "sourceUrl": "https://www.instagram.com/p/DgE_w2TjW_I/",
-    "description": "Greece–Türkiye Hackathon 2026 yarı finali için heyecan devam ediyor, detaylı bilgi ve başvuru Tech Istanbul bio'sunda.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:17:25.564049Z"
-  },
-  {
-    "id": "serp-tech-istanbul-hackathon",
-    "title": "Tech Istanbul Hackathon",
-    "organizer": "Tech Istanbul",
-    "type": "hackathon",
-    "format": "in_person",
-    "city": "İstanbul",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2026-12-12",
-    "eventEndDate": "2026-12-13",
-    "minTeamSize": 2,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "web_mobile"
-    ],
-    "prizeSummary": "Detaylar bio'daki linkte yer almaktadır.",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://www.instagram.com/p/DgZ4kQAiXDF/",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "Instagram Keşif",
-    "sourceUrl": "https://www.instagram.com/p/DgZ4kQAiXDF/",
-    "description": "Tech Istanbul tarafından düzenlenen hackathon 12-13 Aralık 2026 tarihlerinde gerçekleştirilecektir. Takımınızı kurarak başvuru yapabilirsiniz.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:17:39.453083Z"
-  },
-  {
-    "id": "serp-ai-builders-t-rkiye-student-hackatho",
-    "title": "AI Builders Türkiye Student Hackathon",
-    "organizer": "Meta ve YTU Startup House",
-    "type": "hackathon",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2027-01-10",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ai_ml"
-    ],
-    "prizeSummary": "Ödül havuzundan pay kazanma fırsatı",
-    "prizeTypes": [
-      "cash"
-    ],
-    "applyUrl": "https://www.google.com/goto?url=CAESZAHEIkXX-j6Q1jAEpJEVW9rxCV9m9hiE0wyMLPtfYfla8LqqsbF_vJ-S2XPvTMN0MQXYzzgTSYzObtw4wHmRxAfYxZQG3p3QZRgJpmR2fo92SBDqWWMNSg4qDNjIBSD0-nh-KwI&gsessionid=aR_-M57djqgLc75L7hNaFwoM9OwE6stRcSzQl7rPnmTCjVsX_3RSZg",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "Instagram Keşif",
-    "sourceUrl": "https://www.google.com/goto?url=CAESZAHEIkXX-j6Q1jAEpJEVW9rxCV9m9hiE0wyMLPtfYfla8LqqsbF_vJ-S2XPvTMN0MQXYzzgTSYzObtw4wHmRxAfYxZQG3p3QZRgJpmR2fo92SBDqWWMNSg4qDNjIBSD0-nh-KwI&gsessionid=aR_-M57djqgLc75L7hNaFwoM9OwE6stRcSzQl7rPnmTCjVsX_3RSZg",
-    "description": "Meta ve YTU Startup House iş birliğiyle düzenlenen AI Builders Türkiye Student Hackathon için başvurular devam ediyor.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:17:40.807877Z"
-  },
-  {
-    "id": "disc-nebius-x-nvidia-global-ai-hackathon",
-    "title": "Nebius x NVIDIA Global AI Hackathon",
-    "organizer": "Nebius ve NVIDIA",
-    "type": "hackathon",
-    "format": "online",
-    "city": "Online",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2027-01-10",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "ai_ml"
-    ],
-    "prizeSummary": "10.000 doların üzerinde ödül",
-    "prizeTypes": [
-      "cash"
-    ],
-    "applyUrl": "https://www.competeradar.com.tr",
-    "sourcePlatform": "kommunity",
-    "sourceHandle": "kommunity",
-    "sourceUrl": "https://www.competeradar.com.tr",
-    "description": "Nebius ve NVIDIA iş birliğiyle düzenlenen global yapay zeka hackathonudur. Katılımcılar yapay zeka alanında projeler geliştirerek ödüller için yarışır.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:04.758413Z"
-  },
-  {
-    "id": "disc-edtech-hackathon-26-game-jam",
-    "title": "EdTech Hackathon '26 – Game Jam",
-    "organizer": "İşler Teknoloji",
-    "type": "game_jam",
-    "format": "in_person",
-    "city": "İstanbul",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2026-11-13",
-    "eventEndDate": "2026-11-14",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "game_dev"
-    ],
-    "prizeSummary": "Jüri değerlendirmesi ve mentorluk desteği",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://hackathonhub.eu/events/edtech-hackathon-26-game-jam-istanbul-2026",
-    "sourcePlatform": "kommunity",
-    "sourceHandle": "kommunity",
-    "sourceUrl": "https://hackathonhub.eu/events/edtech-hackathon-26-game-jam-istanbul-2026",
-    "description": "Eğitici oyunlar geliştirmeye odaklanan 24 saatlik bu game jam etkinliğinde takımlar mentör eşliğinde prototipler geliştirip jüriye sunmaktadır.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:10.655590Z"
-  },
-  {
-    "id": "disc-summerjam-hackathon-gaziantep-2026",
-    "title": "SUMMERJAM · Hackathon Gaziantep 2026",
-    "organizer": "Hasan Kalyoncu Üniversitesi",
-    "type": "game_jam",
-    "format": "in_person",
-    "city": "Gaziantep",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2026-06-26",
-    "eventEndDate": "2026-06-28",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "game_dev"
-    ],
-    "prizeSummary": "Belirtilmemiş",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://hackathonhub.eu/events/summerjam-gaziantep-2026",
-    "sourcePlatform": "kommunity",
-    "sourceHandle": "kommunity",
-    "sourceUrl": "https://hackathonhub.eu/events/summerjam-gaziantep-2026",
-    "description": "Hasan Kalyoncu Üniversitesi ev sahipliğinde Gaziantep'te düzenlenecek olan SUMMERJAM 2026, katılımcıların takımlar halinde oyun fikirleri geliştirip dönüştürmesini sağlayacak bir etkinliktir.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:19.061403Z"
-  },
-  {
-    "id": "disc-hasan-kalyoncu-university-ggj26-glob",
-    "title": "Hasan Kalyoncu University GGJ26 | Global Game Jam",
-    "organizer": "Hasan Kalyoncu University",
-    "type": "game_jam",
-    "format": "in_person",
-    "city": "Gaziantep",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2027-01-10",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "game_dev"
-    ],
-    "prizeSummary": "Portfolio-ready experience and networking opportunities.",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://globalgamejam.org/jam-sites/2026/hasan-kalyoncu-university",
-    "sourcePlatform": "kommunity",
-    "sourceHandle": "kommunity",
-    "sourceUrl": "https://globalgamejam.org/jam-sites/2026/hasan-kalyoncu-university",
-    "description": "Hasan Kalyoncu University'de düzenlenen Global Game Jam etkinliği, katılımcılara hızlı prototipleme ve ekip çalışması deneyimi sunar.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:26.479010Z"
-  },
-  {
-    "id": "disc-hk-game-jam-winter-26",
-    "title": "HKÜ Game Jam Winter'26",
-    "organizer": "Hasan Kalyoncu Üniversitesi Dijital Oyun Tasarımı topluluğu (DOT)",
-    "type": "game_jam",
-    "format": "online",
-    "city": "Gaziantep",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2027-01-10",
-    "eventEndDate": "2027-01-11",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "all",
-    "skills": [
-      "game_dev"
-    ],
-    "prizeSummary": "Belirtilmemiş",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://www.instagram.com/p/Dgezg6hubL6",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "Instagram Keşif",
-    "sourceUrl": "https://www.instagram.com/p/Dgezg6hubL6",
-    "description": "Hasan Kalyoncu Üniversitesi Dijital Oyun Tasarımı topluluğu tarafından düzenlenen HKÜ Game Jam Winter'26 için başvurular başladı.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:37.990351Z"
-  },
-  {
-    "id": "disc-hackventure",
-    "title": "HackVenture",
-    "organizer": "Yıldız Teknik Üniversitesi Girişimcilik Kulübü ve TOBB GençOl",
-    "type": "ideathon",
-    "format": "in_person",
-    "city": "İstanbul",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2024-12-19",
-    "eventEndDate": "2024-12-20",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ideathon_biz"
-    ],
-    "prizeSummary": "Toplam 80 bin TL ödül havuzu, yatırımcı görüşmesi ve kuluçka programlarına katılım imkanı.",
-    "prizeTypes": [
-      "cash",
-      "certificate"
-    ],
-    "applyUrl": "https://www.yildiz.edu.tr/universite/ytu-duyurular/ytude-36-saatlik-girisimcilik-maratonu-hackventure-basliyor",
+    "applyUrl": "https://www.t3vakfi.org/tr/haberler/t3-gemstone-challenge-basliyor",
     "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
-    "sourceUrl": "https://www.yildiz.edu.tr/universite/ytu-duyurular/ytude-36-saatlik-girisimcilik-maratonu-hackventure-basliyor",
-    "description": "Yıldız Teknik Üniversitesi'nde düzenlenecek 36 saatlik bu girişimcilik maratonunda katılımcılar sanayi ve finans alanlarında projeler geliştiriyor.",
+    "sourceHandle": "T3 Vakfı",
+    "sourceUrl": "https://www.t3vakfi.org/tr/haberler/t3-gemstone-challenge-basliyor",
+    "description": "T3 Vakfı tarafından düzenlenen T3 Gemstone Challenge, katılımcıların T3 Gemstone O1 geliştirme kartı üzerinde Edge AI odaklı yapay zeka çözümleri geliştirmesini hedefliyor.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T18:48:56.784366Z"
-  },
-  {
-    "id": "disc-gazi-ai-tech-2026-yapay-zeka-festivali",
-    "title": "GAZİ AI TECH 2026 Yapay Zeka Festivali ve Proje Fikri Yarışması",
-    "organizer": "Gazi Üniversitesi",
-    "type": "ideathon",
-    "format": "in_person",
-    "city": "Ankara",
-    "applicationDeadline": "2026-12-30",
-    "eventStartDate": "2026-12-04",
-    "eventEndDate": "2026-12-04",
-    "minTeamSize": 1,
-    "maxTeamSize": 4,
-    "eligibility": "university",
-    "skills": [
-      "ai_ml",
-      "ideathon_biz"
-    ],
-    "prizeSummary": "100. Yıla 100 Yapay Zekâ Proje Fikri temalı ödüller",
-    "prizeTypes": [
-      "certificate"
-    ],
-    "applyUrl": "https://www.anadolu.edu.tr/kurum-disi-duyurular/gazi-ai-tech-2026-yapay-zeka-festivali-ve-proje-fikri-yarismasi-1794816850",
-    "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
-    "sourceUrl": "https://www.anadolu.edu.tr/kurum-disi-duyurular/gazi-ai-tech-2026-yapay-zeka-festivali-ve-proje-fikri-yarismasi-1794816850",
-    "description": "Gazi Üniversitesi tarafından düzenlenen festival kapsamında, öğrencilerin yapay zekâ ile farklı sorunlara çözüm önerileri geliştirmesi amaçlanmaktadır.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T18:49:19.682569Z"
-  },
-  {
-    "id": "ankara-web3-zk-hack-2027",
-    "title": "Ankara Zero-Knowledge & Web3 Builder Hackathon",
-    "organizer": "ODTÜ Blockchain & Bilkent CS",
-    "type": "hackathon",
-    "format": "in_person",
-    "city": "Ankara",
-    "applicationDeadline": "2027-01-05",
-    "eventStartDate": "2027-01-17",
-    "eventEndDate": "2027-01-18",
-    "minTeamSize": 2,
-    "maxTeamSize": 5,
-    "eligibility": "all",
-    "skills": [
-      "web3_fintech",
-      "web_mobile",
-      "cyber_ctf"
-    ],
-    "prizeSummary": "$5.000 USDC Ödül Havuzu",
-    "prizeTypes": [
-      "cash"
-    ],
-    "applyUrl": "https://instagram.com/metublockchain",
-    "sourcePlatform": "instagram_brightdata",
-    "sourceHandle": "@metublockchain",
-    "sourceUrl": "https://instagram.com/metublockchain",
-    "description": "Akıllı kontrat güvenliği, ZK uygulamaları ve merkeziyetsiz kimlik çözümlerine odaklı 2 günlük Ankara hackathon'u.",
-    "isVerified": true,
-    "updatedAt": "2026-12-04T09:45:00Z"
+    "updatedAt": "2026-12-04T23:05:07.987634Z"
   },
   {
     "id": "disc-huawei-ict-competition-2026-2027",
     "title": "Huawei ICT Competition 2026-2027",
-    "organizer": "Huawei / TED Üniversitesi",
+    "organizer": "Huawei Türkiye",
     "type": "hackathon",
     "format": "hybrid",
-    "city": "Ankara",
+    "city": "Online",
     "applicationDeadline": "2027-01-31",
     "eventStartDate": "2026-11-03",
     "eventEndDate": "2027-01-31",
     "minTeamSize": 1,
-    "maxTeamSize": 4,
+    "maxTeamSize": 3,
     "eligibility": "university",
     "skills": [
-      "web_mobile",
       "ai_ml",
+      "web_mobile",
       "hardware_iot"
     ],
-    "prizeSummary": "Huawei ICT yarışması ödülleri ve kariyer fırsatları",
+    "prizeSummary": "Huawei ICT global ödülleri, sertifikalar ve kariyer fırsatları",
     "prizeTypes": [
       "cash",
       "internship",
       "certificate"
     ],
-    "applyUrl": "https://cmpe.tedu.edu.tr/gundemde-neler-var/huawei-ict-competition-2026-2027-basvurulari-devam-ediyor",
+    "applyUrl": "https://e.huawei.com/en/talent/#/ict-academy",
     "sourcePlatform": "coderspace",
-    "sourceHandle": "coderspace",
-    "sourceUrl": "https://cmpe.tedu.edu.tr/gundemde-neler-var/huawei-ict-competition-2026-2027-basvurulari-devam-ediyor",
-    "description": "Huawei ICT Competition 2026-2027 üniversite öğrencilerini İnovasyon ve Uygulama kategorilerinde yarışmaya davet ediyor.",
+    "sourceHandle": "Huawei ICT Academy",
+    "sourceUrl": "https://e.huawei.com/en/talent/#/ict-academy",
+    "description": "Huawei ICT Competition 2026-2027, üniversite öğrencilerini Practice (Cloud, Network, Computing) ve Innovation kategorilerinde yarışmaya davet ediyor. Öğrenci son başvuru: 31 Ocak 2027.",
     "isVerified": true,
-    "updatedAt": "2026-12-04T18:49:42.784860Z"
+    "updatedAt": "2026-12-04T22:55:00Z"
+  },
+  {
+    "id": "ig-gtuedutr-harvard-hsil-hackathon-2027",
+    "title": "Harvard HSIL Hackathon 2027 – Türkiye (GTÜ Hub)",
+    "organizer": "Gebze Teknik Üniversitesi, BİKÜME & Harvard HSIL",
+    "type": "hackathon",
+    "format": "in_person",
+    "city": "Kocaeli",
+    "applicationDeadline": "2027-02-15",
+    "eventStartDate": "2027-04-16",
+    "eventEndDate": "2027-04-17",
+    "minTeamSize": 3,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "ai_ml",
+      "ideathon_biz",
+      "data_science"
+    ],
+    "prizeSummary": "Küresel Harvard HSIL finali, 24 mentor desteği ve ücretsiz katılım",
+    "prizeTypes": [
+      "certificate",
+      "internship"
+    ],
+    "applyUrl": "https://www.instagram.com/p/DgZ4kQAiXDF/",
+    "sourcePlatform": "instagram_brightdata",
+    "sourceHandle": "@gtuedutr",
+    "sourceUrl": "https://www.instagram.com/p/DgZ4kQAiXDF/",
+    "description": "Harvard T.H. Chan School of Public Health 8. küresel hackathon'unun Türkiye ayağı Gebze Teknik Üniversitesi'nde. Üniversite ve lise öğrencilerine açık, sağlıkta yapay zeka odaklı 2 günlük yarışma.",
+    "isVerified": true,
+    "updatedAt": "2026-12-04T22:55:00Z"
   }
 ]
