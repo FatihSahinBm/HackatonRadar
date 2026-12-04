@@ -428,9 +428,9 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                       {event.isVerified && (
                         <span
                           title="Doğrulanmış yarışma"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/40"
                         >
-                          <ShieldCheck className="w-3 h-3" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
                           Doğrulanmış
                         </span>
                       )}
@@ -569,7 +569,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
             <p className="text-sm text-zinc-400 max-w-2xl">
               Yarışmanı ister afiş yükleyip 5 saniyede AI ile doldur, ister manuel
               gönder. Otomatik güvenlik doğrulamasından geçip{" "}
-              <strong>Doğrulanmış Organizatör</strong> rozetiyle Türkiye genelindeki
+              <strong className="text-sky-300">Doğrulanmış Organizatör</strong> rozetiyle Türkiye genelindeki
               binlerce katılımcı ekibe ücretsiz ulaş.
             </p>
           </div>
