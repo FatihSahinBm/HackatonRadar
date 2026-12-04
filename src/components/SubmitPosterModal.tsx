@@ -102,7 +102,7 @@ export function SubmitPosterModal({ open, onClose, onAddEvent }: Props) {
       onAddEvent(newEvent);
       setModeNote(
         persisted
-          ? "Ayrıştırıldı ve Neon Postgres veritabanına kalıcı olarak kaydedildi!"
+          ? "Ayrıştırıldı ve Vercel Cloud veritabanına kalıcı olarak kaydedildi!"
           : data.mode === "gemini_live"
           ? "Gemini 3.5 Flash-Lite ile ayrıştırıldı ve listeye eklendi!"
           : "Önizleme olarak listeye eklendi."
