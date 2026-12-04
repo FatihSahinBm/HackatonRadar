@@ -129,12 +129,24 @@ const ALL_TYPES = Object.keys(EVENT_TYPE_LABELS) as EventType[];
 
 export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
   const [events, setEvents] = useState<HackathonEvent[]>(initialEvents);
+  const [storageMode, setStorageMode] = useState<"neon_postgres" | "json_fallback">("json_fallback");
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
     setNowMs(Date.now());
+    fetch("/api/events")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.events?.length) {
+          setEvents(data.events);
+        }
+        if (data?.storageMode) {
+          setStorageMode(data.storageMode);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const [profile, setProfile] = useState<TeamProfile>({
@@ -215,7 +227,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
               <Radio className="w-3.5 h-3.5 text-pink-400" />
               <span>
                 <strong className="text-zinc-200">{trackedClubsCount}</strong> TR Kulübü
-                (Bright Data Free)
+                {storageMode === "neon_postgres" ? " • Neon DB Aktif" : " • $0 Radar"}
               </span>
             </div>
             <button

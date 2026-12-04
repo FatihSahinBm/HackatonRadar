@@ -83,11 +83,29 @@ export function SubmitPosterModal({ open, onClose, onAddEvent }: Props) {
         updatedAt: new Date().toISOString(),
       };
 
+      // Persist to Neon Postgres on Vercel if DATABASE_URL is connected
+      let persisted = false;
+      try {
+        const saveRes = await fetch("/api/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newEvent),
+        });
+        if (saveRes.ok) {
+          const saveData = await saveRes.json();
+          persisted = Boolean(saveData.persisted);
+        }
+      } catch {
+        // fallback to client state
+      }
+
       onAddEvent(newEvent);
       setModeNote(
-        data.mode === "gemini_live"
-          ? "Gemini 2.5 Flash-Lite ile afiş/metin ayrıştırıldı ve listeye eklendi!"
-          : "Yerel önizleme ile eklendi (.env.local içine GEMINI_API_KEY eklendiğinde gerçek VLM afiş okuma aktif olur)."
+        persisted
+          ? "Ayrıştırıldı ve Neon Postgres veritabanına kalıcı olarak kaydedildi!"
+          : data.mode === "gemini_live"
+          ? "Gemini 3.5 Flash-Lite ile ayrıştırıldı ve listeye eklendi!"
+          : "Önizleme olarak listeye eklendi."
       );
       setRawText("");
       setImageName(null);
