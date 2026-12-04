@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" fill="none">
+  <defs>
+    <linearGradient id="hrGreen" x1="250" y1="40" x2="650" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="45%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="hrSweep" x1="450" y1="200" x2="555" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.95" />
+      <stop offset="65%" stop-color="#22c55e" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+    </linearGradient>
+    <linearGradient id="hrOrbit" x1="200" y1="480" x2="780" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="55%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.2" />
+    </linearGradient>
+    <radialGradient id="hrGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.38" />
+      <stop offset="65%" stop-color="#10b981" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Radar emblem centered at (450, 200) -->
+  <circle cx="450" cy="200" r="195" fill="url(#hrGlow)" />
+  <circle cx="450" cy="200" r="142" stroke="url(#hrGreen)" stroke-width="15" stroke-dasharray="395 50 395 50" stroke-dashoffset="-12" stroke-linecap="round" />
+  <circle cx="450" cy="200" r="112" stroke="#22c55e" stroke-opacity="0.48" stroke-width="2.5" />
+  <circle cx="450" cy="200" r="74" stroke="#22c55e" stroke-opacity="0.32" stroke-width="2" />
+  <line x1="338" y1="200" x2="562" y2="200" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2" />
+  <line x1="450" y1="88" x2="450" y2="312" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2" />
+
+  <!-- Radar sweep -->
+  <path d="M450 200 L520 84 A136 136 0 0 1 568 134 Z" fill="url(#hrSweep)" />
+  <line x1="450" y1="200" x2="546" y2="104" stroke="#86efac" stroke-width="4.5" stroke-linecap="round" filter="url(#glow)" />
+
+  <!-- < > Brackets -->
+  <path d="M325 152 L262 200 L325 248 L345 230 L304 200 L345 170 Z" fill="url(#hrGreen)" filter="url(#glow)" />
+  <path d="M575 152 L638 200 L575 248 L555 230 L596 200 L555 170 Z" fill="url(#hrGreen)" filter="url(#glow)" />
+
+  <!-- Turkey silhouette -->
+  <path
+    d="M380 181 L392 176 L402 183 L414 185 L425 180 L442 177 L459 175 L476 180 L495 179 L508 185 L520 182 L525 192 L521 202 L527 210 L517 218 L503 220 L489 218 L474 222 L460 221 L448 227 L433 226 L418 223 L406 226 L390 220 L383 211 L378 200 L382 191 Z"
+    fill="#14532d"
+    fill-opacity="0.9"
+    stroke="#4ade80"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M375 173 L388 170 L392 178 L380 181 L372 179 Z"
+    fill="#14532d"
+    fill-opacity="0.9"
+    stroke="#4ade80"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Center beacon & blips -->
+  <circle cx="450" cy="200" r="9.5" fill="#bbf7d0" filter="url(#glow)" />
+  <circle cx="450" cy="200" r="5" fill="#ffffff" />
+  <circle cx="401" cy="141" r="6" fill="#86efac" filter="url(#glow)" />
+  <circle cx="531" cy="185" r="5.5" fill="#86efac" filter="url(#glow)" />
+  <circle cx="388" cy="242" r="5.5" fill="#86efac" filter="url(#glow)" />
+  <circle cx="501" cy="267" r="5" fill="#86efac" filter="url(#glow)" />
+
+  <!-- Orbital swoosh behind/under wordmark -->
+  <path
+    d="M272 440 C210 475 260 515 470 472 C650 434 805 362 770 318 C752 296 700 296 640 310"
+    stroke="url(#hrOrbit)"
+    stroke-width="11"
+    stroke-linecap="round"
+    filter="url(#glow)"
+  />
+
+  <!-- Wordmark: Hackaton (White) + Radar (Neon Green) -->
+  <text
+    x="450"
+    y="422"
+    text-anchor="middle"
+    font-family="Inter, Arial, sans-serif"
+    font-size="102"
+    font-weight="900"
+    font-style="italic"
+    letter-spacing="-3"
+  >
+    <tspan fill="#ffffff">Hackaton</tspan><tspan fill="url(#hrGreen)">Radar</tspan>
+  </text>
+</svg>

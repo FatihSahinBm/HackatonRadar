@@ -13,9 +13,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HackRadar TR — Ekibine En Uygun Hackathon, Game Jam & CTF Bul",
+  title: "HackatonRadar — Türkiye Hackathon, Game Jam & CTF Ekip Eşleştirici",
   description:
     "Türkiye genelindeki hackathon, game jam, ideathon ve CTF yarışmalarını ekibinin yeteneklerine, şehrine ve kişi sayısına göre ücretsiz eşleştiren teknoloji radarı.",
+  icons: {
+    icon: "/logo-icon.svg",
+    shortcut: "/logo-icon.svg",
+    apple: "/logo-icon.svg",
+  },
 };
 
 export default function RootLayout({

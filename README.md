@@ -1,4 +1,11 @@
-# HackRadar TR — %100 Ücretsiz ($0/ay) Türkiye Hackathon & Ekip Eşleştirici
+<p align="center">
+  <img src="public/logo.svg" alt="HackatonRadar Logo" width="460" />
+</p>
+
+# HackatonRadar — %100 Ücretsiz ($0/ay) Türkiye Hackathon & Ekip Eşleştirici
+
+🌐 **Canlı Site:** https://hackatonradar.vercel.app
+📢 **Organizatör Portalı:** https://hackatonradar.vercel.app/duyur
 
 Türkiye genelindeki **Hackathon, Game Jam, Ideathon, Datathon ve CTF** yarışmalarını toplayan ve siteye giren ekiplerin kişi sayısı, şehir, seviye ve yeteneklerine göre en uygun yarışmaları **% uyum skoruyla** sıralayan açık kaynaklı web uygulaması.
 

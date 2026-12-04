@@ -248,11 +248,15 @@ export default function OrganizerPublishPage() {
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-              <Radar className="w-5 h-5 text-emerald-400" />
-            </div>
+            <img
+              src="/logo-icon.svg"
+              alt="HackatonRadar Logo"
+              className="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(34,197,94,0.45)]"
+            />
             <div>
-              <span className="font-bold text-white">HackRadar TR</span>
+              <span className="font-black italic text-white">
+                Hackaton<span className="text-emerald-400">Radar</span>
+              </span>
               <span className="ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 Organizatör Portalı
               </span>

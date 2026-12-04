@@ -195,9 +195,16 @@ export default function AdminModerationPage() {
       <header className="border-b border-zinc-800 bg-zinc-950/90">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            <img
+              src="/logo-icon.svg"
+              alt="HackatonRadar Logo"
+              className="w-9 h-9 object-contain drop-shadow-[0_0_8px_rgba(34,197,94,0.45)]"
+            />
             <span className="font-bold text-white">
-              HackRadar TR • Doğrulama &amp; Moderasyon
+              <span className="italic font-black">
+                Hackaton<span className="text-emerald-400">Radar</span>
+              </span>{" "}
+              • Doğrulama &amp; Moderasyon
             </span>
           </div>
 

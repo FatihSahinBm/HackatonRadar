@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="hrGreen" x1="60" y1="60" x2="452" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="45%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="hrSweep" x1="256" y1="256" x2="380" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.95" />
+      <stop offset="65%" stop-color="#22c55e" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+    </linearGradient>
+    <radialGradient id="hrGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.45" />
+      <stop offset="60%" stop-color="#10b981" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Subtle radial backdrop glow -->
+  <circle cx="256" cy="256" r="228" fill="url(#hrGlow)" />
+
+  <!-- Outer segmented radar ring -->
+  <circle cx="256" cy="256" r="168" stroke="url(#hrGreen)" stroke-width="18" stroke-dasharray="470 58 470 58" stroke-dashoffset="-14" stroke-linecap="round" />
+
+  <!-- Inner radar rings & crosshair -->
+  <circle cx="256" cy="256" r="134" stroke="#22c55e" stroke-opacity="0.48" stroke-width="3" />
+  <circle cx="256" cy="256" r="88" stroke="#22c55e" stroke-opacity="0.32" stroke-width="2.5" />
+  <line x1="122" y1="256" x2="390" y2="256" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2.5" />
+  <line x1="256" y1="122" x2="256" y2="390" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2.5" />
+
+  <!-- Radar sweep wedge (top-right quadrant) -->
+  <path d="M256 256 L338 118 A160 160 0 0 1 395 178 Z" fill="url(#hrSweep)" />
+  <line x1="256" y1="256" x2="368" y2="144" stroke="#86efac" stroke-width="5" stroke-linecap="round" filter="url(#glow)" />
+
+  <!-- Left < code bracket -->
+  <path d="M108 198 L34 256 L108 314 L132 292 L84 256 L132 220 Z" fill="url(#hrGreen)" filter="url(#glow)" />
+  <!-- Right > code bracket -->
+  <path d="M404 198 L478 256 L404 314 L380 292 L428 256 L380 220 Z" fill="url(#hrGreen)" filter="url(#glow)" />
+
+  <!-- Turkey map silhouette (center) -->
+  <path
+    d="M174 234 L188 228 L200 236 L214 238 L226 232 L246 229 L266 227 L286 232 L308 231 L324 238 L338 235 L344 246 L339 258 L346 268 L335 277 L318 279 L302 277 L284 282 L268 281 L254 288 L236 287 L219 283 L204 287 L186 280 L178 269 L172 256 L177 245 Z"
+    fill="#14532d"
+    fill-opacity="0.88"
+    stroke="#4ade80"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <!-- Thrace (Trakya) -->
+  <path
+    d="M168 224 L183 221 L188 230 L174 234 L165 231 Z"
+    fill="#14532d"
+    fill-opacity="0.9"
+    stroke="#4ade80"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Center glowing beacon & radar blips -->
+  <circle cx="256" cy="256" r="11" fill="#bbf7d0" filter="url(#glow)" />
+  <circle cx="256" cy="256" r="6" fill="#ffffff" />
+  <circle cx="198" cy="186" r="7" fill="#86efac" filter="url(#glow)" />
+  <circle cx="352" cy="238" r="6.5" fill="#86efac" filter="url(#glow)" />
+  <circle cx="182" cy="306" r="6.5" fill="#86efac" filter="url(#glow)" />
+  <circle cx="316" cy="336" r="6" fill="#86efac" filter="url(#glow)" />
+</svg>
