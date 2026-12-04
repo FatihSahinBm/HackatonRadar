@@ -1,0 +1,588 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Radar,
+  Users,
+  MapPin,
+  Trophy,
+  Calendar,
+  ExternalLink,
+  CheckCircle2,
+  AlertTriangle,
+  Sparkles,
+  Search,
+  Radio,
+  Database,
+  Clock,
+  SlidersHorizontal,
+} from "lucide-react";
+import {
+  Eligibility,
+  EventType,
+  HackathonEvent,
+  SkillTag,
+  TeamProfile,
+} from "@/types/event";
+import {
+  ELIGIBILITY_LABELS,
+  EVENT_TYPE_LABELS,
+  SKILL_LABELS,
+  SOURCE_LABELS,
+  matchEventToTeam,
+} from "@/lib/matcher";
+import { SubmitPosterModal } from "./SubmitPosterModal";
+
+interface Props {
+  initialEvents: HackathonEvent[];
+  trackedClubsCount: number;
+}
+
+const CITIES = [
+  "Hepsi",
+  "Online",
+  "İstanbul",
+  "Ankara",
+  "İzmir",
+  "Gaziantep",
+  "Adana",
+  "Adıyaman",
+  "Afyonkarahisar",
+  "Ağrı",
+  "Aksaray",
+  "Amasya",
+  "Antalya",
+  "Ardahan",
+  "Artvin",
+  "Aydın",
+  "Balıkesir",
+  "Bartın",
+  "Batman",
+  "Bayburt",
+  "Bilecik",
+  "Bingöl",
+  "Bitlis",
+  "Bolu",
+  "Burdur",
+  "Bursa",
+  "Çanakkale",
+  "Çankırı",
+  "Çorum",
+  "Denizli",
+  "Diyarbakır",
+  "Düzce",
+  "Edirne",
+  "Elazığ",
+  "Erzincan",
+  "Erzurum",
+  "Eskişehir",
+  "Giresun",
+  "Gümüşhane",
+  "Hakkari",
+  "Hatay",
+  "Iğdır",
+  "Isparta",
+  "Kahramanmaraş",
+  "Karabük",
+  "Karaman",
+  "Kars",
+  "Kastamonu",
+  "Kayseri",
+  "Kilis",
+  "Kırıkkale",
+  "Kırklareli",
+  "Kırşehir",
+  "Kocaeli",
+  "Konya",
+  "Kütahya",
+  "Malatya",
+  "Manisa",
+  "Mardin",
+  "Mersin",
+  "Muğla",
+  "Muş",
+  "Nevşehir",
+  "Niğde",
+  "Ordu",
+  "Osmaniye",
+  "Rize",
+  "Sakarya",
+  "Samsun",
+  "Şanlıurfa",
+  "Siirt",
+  "Sinop",
+  "Şırnak",
+  "Sivas",
+  "Tekirdağ",
+  "Tokat",
+  "Trabzon",
+  "Tunceli",
+  "Uşak",
+  "Van",
+  "Yalova",
+  "Yozgat",
+  "Zonguldak",
+];
+
+const ALL_SKILLS = Object.keys(SKILL_LABELS) as SkillTag[];
+const ALL_TYPES = Object.keys(EVENT_TYPE_LABELS) as EventType[];
+
+export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
+  const [events, setEvents] = useState<HackathonEvent[]>(initialEvents);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+  }, []);
+
+  const [profile, setProfile] = useState<TeamProfile>({
+    teamSize: 3,
+    level: "university",
+    city: "Hepsi",
+    preferOnline: false,
+    skills: ["ai_ml", "web_mobile"],
+    eventTypes: [],
+    prioritizeCashPrize: false,
+  });
+
+  const toggleSkill = (skill: SkillTag) => {
+    setProfile((prev) => ({
+      ...prev,
+      skills: prev.skills.includes(skill)
+        ? prev.skills.filter((s) => s !== skill)
+        : [...prev.skills, skill],
+    }));
+  };
+
+  const toggleEventType = (type: EventType) => {
+    setProfile((prev) => ({
+      ...prev,
+      eventTypes: prev.eventTypes.includes(type)
+        ? prev.eventTypes.filter((t) => t !== type)
+        : [...prev.eventTypes, type],
+    }));
+  };
+
+  const rankedMatches = useMemo(() => {
+    const q = searchQuery.trim().toLocaleLowerCase("tr-TR");
+    return events
+      .filter((ev) => {
+        if (!q) return true;
+        return (
+          ev.title.toLocaleLowerCase("tr-TR").includes(q) ||
+          ev.organizer.toLocaleLowerCase("tr-TR").includes(q) ||
+          ev.city.toLocaleLowerCase("tr-TR").includes(q) ||
+          ev.description.toLocaleLowerCase("tr-TR").includes(q)
+        );
+      })
+      .map((ev) => matchEventToTeam(ev, profile, nowMs))
+      .sort(
+        (a, b) =>
+          b.score - a.score || (a.daysLeft ?? 999) - (b.daysLeft ?? 999)
+      );
+  }, [events, profile, searchQuery, nowMs]);
+
+  const highMatchCount = rankedMatches.filter((m) => m.score >= 75).length;
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+              <Radar className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold tracking-tight text-white">
+                  HackRadar TR
+                </span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  $0 Free Stack
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400 hidden sm:block">
+                Türkiye Hackathon, Game Jam, Ideathon &amp; CTF Ekip Eşleştirici
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 text-xs text-zinc-400 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
+              <Radio className="w-3.5 h-3.5 text-pink-400" />
+              <span>
+                <strong className="text-zinc-200">{trackedClubsCount}</strong> TR Kulübü
+                (Bright Data Free)
+              </span>
+            </div>
+            <button
+              onClick={() => setModalOpen(true)}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-emerald-400 transition cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Afiş Ekle (AI)</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Hero + Team Matcher Card */}
+        <section className="rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900/90 to-zinc-900/40 p-6 sm:p-8 shadow-xl">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                Ekibini tanımla, sana en uygun yarışmaları anında bul.
+              </h1>
+              <p className="text-sm sm:text-base text-zinc-400 mt-1.5 max-w-2xl">
+                Türkiye&apos;deki {trackedClubsCount} üniversite kulübü (Bright Data Free Tier 3 günlük
+                rotasyon), GDG Türkiye, CTFtime, Itch.io, Coderspace, Techcareer ve
+                Telegram duyurularından tek merkezde eşleştirme.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-2.5 text-center">
+                <div className="text-xl font-bold text-emerald-400">
+                  {highMatchCount}
+                </div>
+                <div className="text-[11px] text-zinc-400">Yüksek Uyum</div>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-2.5 text-center">
+                <div className="text-xl font-bold text-white">
+                  {rankedMatches.length}
+                </div>
+                <div className="text-[11px] text-zinc-400">Aktif Yarışma</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Team Profile Builder */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+            {/* Team Size */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+              <label className="flex items-center gap-2 text-xs font-medium text-zinc-400 mb-2.5">
+                <Users className="w-4 h-4 text-emerald-400" />
+                Ekip Kişi Sayısı:{" "}
+                <strong className="text-white">{profile.teamSize} kişi</strong>
+              </label>
+              <div className="flex gap-1.5">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setProfile((p) => ({ ...p, teamSize: n }))}
+                    className={`flex-1 py-1.5 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                      profile.teamSize === n
+                        ? "bg-emerald-500 text-zinc-950"
+                        : "bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                    }`}
+                  >
+                    {n === 6 ? "6+" : n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Level */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+              <label className="flex items-center gap-2 text-xs font-medium text-zinc-400 mb-2.5">
+                <SlidersHorizontal className="w-4 h-4 text-emerald-400" />
+                Ekip Seviyesi
+              </label>
+              <select
+                value={profile.level}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    level: e.target.value as Eligibility,
+                  }))
+                }
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+              >
+                {(Object.keys(ELIGIBILITY_LABELS) as Eligibility[]).map(
+                  (lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {ELIGIBILITY_LABELS[lvl]}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+
+            {/* City */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+              <label className="flex items-center gap-2 text-xs font-medium text-zinc-400 mb-2.5">
+                <MapPin className="w-4 h-4 text-emerald-400" />
+                Şehir / Katılım Tercihi
+              </label>
+              <select
+                value={profile.city}
+                onChange={(e) =>
+                  setProfile((p) => ({
+                    ...p,
+                    city: e.target.value,
+                    preferOnline: e.target.value === "Online",
+                  }))
+                }
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
+              >
+                {CITIES.map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Skills Multi-Select */}
+          <div className="space-y-2.5 mb-5">
+            <div className="text-xs font-medium text-zinc-400">
+              Ekibinizin Güçlü Alanları (Birden fazla seçebilirsiniz)
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {ALL_SKILLS.map((skill) => {
+                const active = profile.skills.includes(skill);
+                return (
+                  <button
+                    key={skill}
+                    type="button"
+                    onClick={() => toggleSkill(skill)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                      active
+                        ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-200"
+                        : "bg-zinc-950/70 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    {SKILL_LABELS[skill]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Filter Row: Event Types + Cash Toggle + Search */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-zinc-800/80">
+            <div className="flex flex-wrap items-center gap-2">
+              {ALL_TYPES.map((t) => {
+                const active = profile.eventTypes.includes(t);
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => toggleEventType(t)}
+                    className={`px-3 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                      active
+                        ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-200"
+                        : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    {EVENT_TYPE_LABELS[t]}
+                  </button>
+                );
+              })}
+
+              <label className="inline-flex items-center gap-2 ml-2 text-xs text-zinc-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={profile.prioritizeCashPrize}
+                  onChange={(e) =>
+                    setProfile((p) => ({
+                      ...p,
+                      prioritizeCashPrize: e.target.checked,
+                    }))
+                  }
+                  className="rounded border-zinc-700 bg-zinc-900 accent-emerald-500"
+                />
+                Nakit Ödül Öncelikli
+              </label>
+            </div>
+
+            <div className="relative w-full md:w-64">
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Kulüp, şehir veya konu ara..."
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-9 pr-3 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Ranked Event Cards Grid */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {rankedMatches.map(({ event, score, reasons, warnings, daysLeft }) => {
+            const scoreStyle =
+              score >= 80
+                ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                : score >= 60
+                ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
+                : "bg-zinc-800 text-zinc-400 border-zinc-700";
+
+            return (
+              <article
+                key={event.id}
+                className="group rounded-2xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-5 flex flex-col justify-between gap-4 transition"
+              >
+                <div className="space-y-3">
+                  {/* Top Badges Row */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${scoreStyle}`}
+                      >
+                        %{score} Uyumlu
+                      </span>
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200">
+                        {EVENT_TYPE_LABELS[event.type]}
+                      </span>
+                      {event.deadlineExtended && (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                          Süre Uzatıldı
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`flex items-center gap-1 text-xs font-mono shrink-0 ${
+                        daysLeft !== null && daysLeft <= 5
+                          ? "text-rose-400 font-semibold"
+                          : "text-zinc-400"
+                      }`}
+                    >
+                      <Clock className="w-3.5 h-3.5" />
+                      {daysLeft === null
+                        ? event.applicationDeadline
+                        : daysLeft > 0
+                        ? `Son ${daysLeft} gün`
+                        : "Süresi Doldu"}
+                    </div>
+                  </div>
+
+                  {/* Title & Organizer */}
+                  <div>
+                    <h2 className="text-lg font-bold text-white group-hover:text-emerald-300 transition">
+                      {event.title}
+                    </h2>
+                    <p className="text-xs text-zinc-400 mt-0.5">
+                      {event.organizer}
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-zinc-300 leading-relaxed">
+                    {event.description}
+                  </p>
+
+                  {/* Key Metadata Pills */}
+                  <div className="grid grid-cols-2 gap-2 text-xs text-zinc-300 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                      <span>
+                        {event.city}{" "}
+                        {event.format === "hybrid"
+                          ? "(Hibrit)"
+                          : event.format === "online"
+                          ? ""
+                          : "(Fiziksel)"}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                      <span>
+                        {event.minTeamSize}–{event.maxTeamSize} kişi •{" "}
+                        {ELIGIBILITY_LABELS[event.eligibility]}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                      <span>Son Başvuru: {event.applicationDeadline}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate" title={event.prizeSummary}>
+                        {event.prizeSummary}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Match Reasons & Warnings */}
+                  <div className="space-y-1.5 pt-2 border-t border-zinc-800/70">
+                    {reasons.map((r, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-1.5 text-xs text-emerald-300/90"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span>{r}</span>
+                      </div>
+                    ))}
+                    {warnings.map((w, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center gap-1.5 text-xs text-amber-300/90"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{w}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Card Footer: Source & Apply CTA */}
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-zinc-800/80">
+                  <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                    <Database className="w-3.5 h-3.5 text-zinc-500" />
+                    <span>
+                      {SOURCE_LABELS[event.sourcePlatform] ||
+                        event.sourcePlatform}
+                      {event.sourceHandle ? ` • ${event.sourceHandle}` : ""}
+                    </span>
+                  </div>
+
+                  <a
+                    href={event.applyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-100 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition"
+                  >
+                    <span>Başvur / İncele</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+
+        {/* $0 Architecture Transparency Footer */}
+        <footer className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-zinc-400">
+          <div className="space-y-1">
+            <div className="font-semibold text-zinc-200">
+              Tamamen Ücretsiz ($0/ay) Veri Toplama Boru Hattı
+            </div>
+            <p>
+              GitHub Actions (Cron) • Bright Data Free Tier (5.000 kayıt/ay, {trackedClubsCount} TR
+              kulübü 3 günlük rotasyon ≈ 1.980 kayıt/ay) • CTFtime API • GDG Bevy API •
+              Itch.io • Telegram Public (`t.me/s/`) • Gemini 2.5 Flash-Lite Free VLM.
+            </p>
+          </div>
+          <div className="shrink-0 text-zinc-500">
+            KVKK &amp; FSEK Uyumlu: Afiş görselleri barındırılmaz, yalnızca kaynak linki
+            ve özet metadata listelenir.
+          </div>
+        </footer>
+      </main>
+
+      <SubmitPosterModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onAddEvent={(newEv) => setEvents((prev) => [newEv, ...prev])}
+      />
+    </div>
+  );
+}

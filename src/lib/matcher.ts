@@ -1,0 +1,168 @@
+import {
+  Eligibility,
+  EventType,
+  HackathonEvent,
+  MatchResult,
+  SkillTag,
+  TeamProfile,
+} from "@/types/event";
+
+export const SKILL_LABELS: Record<SkillTag, string> = {
+  ai_ml: "Yapay Zeka / LLM",
+  web_mobile: "Web & Mobil",
+  game_dev: "Oyun Geliştirme",
+  cyber_ctf: "Siber Güvenlik / CTF",
+  ideathon_biz: "Fikir & İş Geliştirme",
+  data_science: "Veri Bilimi",
+  hardware_iot: "Donanım / IoT / Robotik",
+  web3_fintech: "Fintech & Web3",
+};
+
+export const EVENT_TYPE_LABELS: Record<EventType, string> = {
+  hackathon: "Hackathon",
+  game_jam: "Game Jam",
+  ideathon: "Ideathon",
+  ctf: "CTF",
+  datathon: "Datathon",
+};
+
+export const ELIGIBILITY_LABELS: Record<Eligibility, string> = {
+  all: "Herkese Açık",
+  university: "Üniversite Öğrencileri",
+  high_school: "Lise Öğrencileri",
+  professionals: "Mezun / Profesyonel",
+};
+
+export const SOURCE_LABELS: Record<string, string> = {
+  instagram_brightdata: "Instagram (Bright Data)",
+  gdg_bevy: "GDG Türkiye API",
+  ctftime: "CTFtime API",
+  itchio: "Itch.io Jams",
+  coderspace: "Coderspace",
+  techcareer: "Techcareer",
+  kommunity: "Kommunity",
+  telegram: "Telegram Duyuru",
+  community_submit: "Topluluk Gönderimi",
+};
+
+export function getDaysLeft(
+  isoDate: string,
+  referenceNowMs: number | null
+): number | null {
+  if (referenceNowMs === null) return null;
+  const target = new Date(`${isoDate}T23:59:59+03:00`);
+  const diffMs = target.getTime() - referenceNowMs;
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+}
+
+export function matchEventToTeam(
+  event: HackathonEvent,
+  profile: TeamProfile,
+  referenceNowMs: number | null = null
+): MatchResult {
+  let score = 0;
+  const reasons: string[] = [];
+  const warnings: string[] = [];
+
+  // 1. Skill Overlap (40 points)
+  if (profile.skills.length === 0) {
+    score += 28;
+  } else {
+    const matchedSkills = event.skills.filter((s) =>
+      profile.skills.includes(s)
+    );
+    if (matchedSkills.length > 0) {
+      const ratio = Math.min(
+        1,
+        matchedSkills.length / Math.min(profile.skills.length, event.skills.length)
+      );
+      score += Math.round(18 + ratio * 22);
+      const labels = matchedSkills.slice(0, 2).map((s) => SKILL_LABELS[s]);
+      reasons.push(`${labels.join(" + ")} yeteneklerinizle uyumlu`);
+    } else {
+      warnings.push("Seçtiğiniz yetenek alanlarıyla doğrudan örtüşmüyor");
+    }
+  }
+
+  // 2. Event Type Preference (15 points)
+  if (
+    profile.eventTypes.length === 0 ||
+    profile.eventTypes.includes(event.type)
+  ) {
+    score += 15;
+  } else {
+    score += 2;
+  }
+
+  // 3. Location & Format Fit (20 points)
+  if (event.format === "online") {
+    score += 20;
+    reasons.push("Türkiye genelinden online katılım");
+  } else if (profile.city === "Hepsi") {
+    score += profile.preferOnline ? 10 : 17;
+    reasons.push(`${event.city} (${event.format === "hybrid" ? "Hibrit" : "Fiziksel"})`);
+  } else if (
+    event.city.toLocaleLowerCase("tr-TR") ===
+    profile.city.toLocaleLowerCase("tr-TR")
+  ) {
+    score += 20;
+    reasons.push(`${event.city} içi fiziksel/hibrit katılım`);
+  } else if (event.format === "hybrid") {
+    score += 14;
+    reasons.push(`Hibrit format (${event.city} / Online)`);
+  } else {
+    score += 3;
+    warnings.push(`Sadece ${event.city} fiziksel katılım`);
+  }
+
+  // 4. Team Size Compatibility (15 points)
+  if (
+    profile.teamSize >= event.minTeamSize &&
+    profile.teamSize <= event.maxTeamSize
+  ) {
+    score += 15;
+    reasons.push(
+      `${profile.teamSize} kişilik ekibiniz için uygun (${event.minTeamSize}-${event.maxTeamSize} kişi)`
+    );
+  } else if (profile.teamSize < event.minTeamSize) {
+    score += 5;
+    warnings.push(
+      `En az ${event.minTeamSize} kişi gerekli (${event.minTeamSize - profile.teamSize} kişi daha bulmalısınız)`
+    );
+  } else {
+    score += 4;
+    warnings.push(`Maksimum ${event.maxTeamSize} kişilik ekip kabul ediliyor`);
+  }
+
+  // 5. Eligibility & Prize Bonus (10 points)
+  const eligible =
+    event.eligibility === "all" ||
+    profile.level === "all" ||
+    event.eligibility === profile.level;
+
+  if (eligible) {
+    score += 6;
+  } else {
+    warnings.push(`Katılım şartı: ${ELIGIBILITY_LABELS[event.eligibility]}`);
+  }
+
+  if (profile.prioritizeCashPrize) {
+    if (event.prizeTypes.includes("cash")) {
+      score += 4;
+      reasons.push("Nakit ödüllü");
+    }
+  } else {
+    score += 4;
+  }
+
+  const finalScore = Math.max(0, Math.min(100, score));
+  const daysLeft = getDaysLeft(event.applicationDeadline, referenceNowMs);
+
+  return {
+    event,
+    score: finalScore,
+    reasons: reasons.slice(0, 3),
+    warnings: warnings.slice(0, 2),
+    daysLeft,
+  };
+}
