@@ -45,7 +45,7 @@ declare global {
 
 const GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-  "899400296998-7pspum087vdfe6778cp4gtm9lamtakmn.apps.googleusercontent.com";
+  "26181784006-8jpjghvn8s7727dqhlks8p1qqrdfs6q2.apps.googleusercontent.com";
 
 export default function AdminModerationPage() {
   const [admin, setAdmin] = useState<AdminUser | null>(null);
