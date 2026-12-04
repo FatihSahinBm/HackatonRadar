@@ -1,6 +1,7 @@
 import { neon, NeonQueryFunction } from "@neondatabase/serverless";
 import { list, put } from "@vercel/blob";
 import seedEvents from "@/data/events.json";
+import { decryptSensitiveText, encryptSensitiveText } from "@/lib/adminAuth";
 import {
   EventSubmission,
   HackathonEvent,
@@ -233,9 +234,12 @@ export async function listSubmissionsFromDb(): Promise<{
         []
       );
       return {
-        submissions: items.sort((a, b) =>
-          b.submittedAt.localeCompare(a.submittedAt)
-        ),
+        submissions: items
+          .map((s) => ({
+            ...s,
+            organizerEmail: decryptSensitiveText(s.organizerEmail),
+          }))
+          .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
         storageMode: "vercel_blob",
       };
     } catch (err) {
@@ -278,10 +282,14 @@ export async function saveSubmissionToDb(
         SUBMISSIONS_BLOB_PATH,
         []
       );
+      const encryptedSubmission: EventSubmission = {
+        ...submission,
+        organizerEmail: encryptSensitiveText(submission.organizerEmail),
+      };
       const filtered = current.filter(
         (s) => s.trackingId !== submission.trackingId
       );
-      filtered.unshift(submission);
+      filtered.unshift(encryptedSubmission);
       await writeJsonBlob(SUBMISSIONS_BLOB_PATH, filtered.slice(0, 200));
       return { persisted: true, storageMode: "vercel_blob" };
     } catch (err) {

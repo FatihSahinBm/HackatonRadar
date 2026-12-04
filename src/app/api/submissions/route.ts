@@ -1,10 +1,12 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { verifyAiVerdict } from "@/lib/adminAuth";
 import {
   listEventsFromDb,
   listSubmissionsFromDb,
   saveSubmissionToDb,
 } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifySubmission } from "@/lib/verification";
 import {
   EventSubmission,
@@ -45,6 +47,15 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req.headers);
+  const rl = checkRateLimit(`submit:${ip}`, 5, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Çok fazla başvuru gönderildi. Lütfen ${rl.retryAfterSec} saniye sonra tekrar deneyin.` },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await req.json()) as {
       channel?: SubmissionChannel;
@@ -52,8 +63,7 @@ export async function POST(req: NextRequest) {
       organizerRole?: string;
       proofUrl?: string;
       honeypot?: string;
-      aiAuthenticityScore?: number;
-      aiFraudFlags?: string[];
+      aiVerdictToken?: string;
       event?: Partial<HackathonEvent>;
     };
 
@@ -120,14 +130,17 @@ export async function POST(req: NextRequest) {
       updatedAt: new Date().toISOString(),
     };
 
+    // Only trust cryptographically server-signed AI verdicts (never raw client scores)
+    const verifiedAi = verifyAiVerdict(body.aiVerdictToken);
+
     const { events: existingEvents } = await listEventsFromDb();
     const verification = await verifySubmission({
       event: normalizedEvent,
       proofUrl,
       organizerEmail: body.organizerEmail?.trim(),
       existingEvents,
-      aiAuthenticityScore: body.aiAuthenticityScore,
-      aiFraudFlags: body.aiFraudFlags,
+      aiAuthenticityScore: verifiedAi?.authenticityScore,
+      aiFraudFlags: verifiedAi?.fraudFlags,
       honeypot: body.honeypot,
     });
 

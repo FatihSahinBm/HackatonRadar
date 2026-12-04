@@ -43,8 +43,7 @@ export default function OrganizerPublishPage() {
   const [mimeType, setMimeType] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiStatusMsg, setAiStatusMsg] = useState<string | null>(null);
-  const [aiAuthScore, setAiAuthScore] = useState<number | undefined>(undefined);
-  const [aiFraudFlags, setAiFraudFlags] = useState<string[]>([]);
+  const [aiVerdictToken, setAiVerdictToken] = useState<string | undefined>(undefined);
 
   // Organizer & Verification Fields
   const [organizerRole, setOrganizerRole] = useState("Üniversite Kulübü");
@@ -155,10 +154,9 @@ export default function OrganizerPublishPage() {
       if (ev.applyUrl) setApplyUrl(ev.applyUrl);
       if (ev.description) setDescription(ev.description);
 
-      setAiAuthScore(data.authenticityScore);
-      setAiFraudFlags(data.fraudFlags || []);
+      setAiVerdictToken(data.aiVerdictToken);
       setAiStatusMsg(
-        `AI formu otomatik doldurdu (Gerçeklik skoru: ${data.authenticityScore ?? 80}/100). Aşağıdaki alanları kontrol edip resmi duyuru kanıtınızı ekleyin.`
+        `AI formu otomatik doldurdu (AI Güvenilirlik Skoru: ${data.authenticityScore ?? 80}/100). Aşağıdaki alanları kontrol edip resmi duyuru kanıtınızı ekleyin.`
       );
     } catch {
       setSubmitError("AI servisine bağlanılamadı.");
@@ -181,8 +179,7 @@ export default function OrganizerPublishPage() {
           organizerRole,
           proofUrl,
           honeypot,
-          aiAuthenticityScore: aiAuthScore,
-          aiFraudFlags,
+          aiVerdictToken,
           event: {
             title,
             organizer,

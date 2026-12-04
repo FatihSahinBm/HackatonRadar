@@ -1,4 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { signAiVerdict } from "@/lib/adminAuth";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+
+const ALLOWED_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const MAX_IMAGE_BASE64_CHARS = 6_000_000; // ~4.5 MB raw image
+const MAX_TEXT_CHARS = 4000;
 
 const GEMINI_PROMPT = `Sen Türkiye'deki hackathon, game jam, ideathon, datathon ve CTF yarışmalarını doğrulayan ve ayrıştıran bir veri mühendisisin.
 Sana verilen duyuru metninden veya afiş görselinden SADECE geçerli JSON döndür.
@@ -32,19 +38,50 @@ JSON şeması:
 }`;
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req.headers);
+  const rl = checkRateLimit(`parse:${ip}`, 10, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Çok fazla AI isteği. Lütfen ${rl.retryAfterSec} saniye sonra tekrar deneyin.` },
+      { status: 429 }
+    );
+  }
+
   try {
-    const body = await req.json();
-    const { text, imageBase64, mimeType } = body as {
+    const body = (await req.json()) as {
       text?: string;
       imageBase64?: string;
       mimeType?: string;
     };
+    const { text, imageBase64, mimeType } = body;
 
     if (!text && !imageBase64) {
       return NextResponse.json(
         { error: "Lütfen bir duyuru metni veya afiş görseli ekleyin." },
         { status: 400 }
       );
+    }
+
+    if (text && text.length > MAX_TEXT_CHARS) {
+      return NextResponse.json(
+        { error: "Duyuru metni en fazla 4.000 karakter olabilir." },
+        { status: 413 }
+      );
+    }
+
+    if (imageBase64) {
+      if (imageBase64.length > MAX_IMAGE_BASE64_CHARS) {
+        return NextResponse.json(
+          { error: "Afiş görseli en fazla 4 MB olabilir." },
+          { status: 413 }
+        );
+      }
+      if (!mimeType || !ALLOWED_IMAGE_MIMES.has(mimeType)) {
+        return NextResponse.json(
+          { error: "Yalnızca PNG, JPG veya WEBP görseller desteklenir." },
+          { status: 400 }
+        );
+      }
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -95,13 +132,21 @@ export async function POST(req: NextRequest) {
           );
         }
 
+        const authScore =
+          typeof parsed.authenticityScore === "number"
+            ? Math.max(0, Math.min(100, parsed.authenticityScore))
+            : 80;
+        const flags = Array.isArray(parsed.fraudFlags) ? parsed.fraudFlags : [];
+        const aiVerdictToken = signAiVerdict({
+          authenticityScore: authScore,
+          fraudFlags: flags,
+        });
+
         return NextResponse.json({
           mode: "gemini_live",
-          authenticityScore:
-            typeof parsed.authenticityScore === "number"
-              ? parsed.authenticityScore
-              : 80,
-          fraudFlags: Array.isArray(parsed.fraudFlags) ? parsed.fraudFlags : [],
+          authenticityScore: authScore,
+          fraudFlags: flags,
+          aiVerdictToken,
           event: parsed,
         });
       }

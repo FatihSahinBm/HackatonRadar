@@ -55,14 +55,19 @@ function parseSafeHttpsUrl(raw: string): URL | null {
   try {
     const trimmed = raw.trim();
     const u = new URL(trimmed);
-    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    // Strict HTTPS only (blocks javascript:, file:, http:// cleartext)
+    if (u.protocol !== "https:") return null;
+    if (u.username || u.password) return null;
     const host = u.hostname.toLowerCase();
-    // SSRF guard: disallow localhost and raw private/loopback IP literals
+    // SSRF guard: disallow localhost, metadata, private/internal domains and IP literals
     if (
       host === "localhost" ||
       host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      host === "metadata.google.internal" ||
       /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
-      host.includes(":")
+      host.includes(":") ||
+      !host.includes(".")
     ) {
       return null;
     }
@@ -80,36 +85,53 @@ function isTrustedPlatformHost(hostname: string): boolean {
   );
 }
 
-async function checkUrlReachable(url: string): Promise<{
+async function checkUrlReachable(initialUrl: string): Promise<{
   ok: boolean;
   status?: number;
 }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 4500);
   try {
-    const res = await fetch(url, {
-      method: "HEAD",
-      redirect: "follow",
-      signal: controller.signal,
-      headers: { "User-Agent": "HackRadarTR-Verifier/1.0" },
-    });
-    if (res.status >= 200 && res.status < 400) {
-      return { ok: true, status: res.status };
-    }
-    // Some platforms (Google Forms / Instagram / Cloudflare) reject HEAD with 403/405
-    if (res.status === 405 || res.status === 403) {
-      const getRes = await fetch(url, {
-        method: "GET",
-        redirect: "follow",
+    let currentUrl = initialUrl;
+    // Follow at most 2 redirects manually, validating every redirect hop against SSRF rules
+    for (let hop = 0; hop < 3; hop++) {
+      const safe = parseSafeHttpsUrl(currentUrl);
+      if (!safe) return { ok: false };
+
+      const res = await fetch(safe.toString(), {
+        method: "HEAD",
+        redirect: "manual",
         signal: controller.signal,
-        headers: { "User-Agent": "Mozilla/5.0 HackRadarTR-Verifier/1.0" },
+        headers: { "User-Agent": "HackRadarTR-Verifier/1.0" },
       });
-      return {
-        ok: getRes.status >= 200 && getRes.status < 400,
-        status: getRes.status,
-      };
+
+      if (res.status >= 300 && res.status < 400) {
+        const loc = res.headers.get("location");
+        if (!loc) return { ok: true, status: res.status };
+        currentUrl = new URL(loc, safe.toString()).toString();
+        continue;
+      }
+
+      if (res.status >= 200 && res.status < 300) {
+        return { ok: true, status: res.status };
+      }
+
+      if (res.status === 405 || res.status === 403) {
+        const getRes = await fetch(safe.toString(), {
+          method: "GET",
+          redirect: "manual",
+          signal: controller.signal,
+          headers: { "User-Agent": "Mozilla/5.0 HackRadarTR-Verifier/1.0" },
+        });
+        return {
+          ok: getRes.status >= 200 && getRes.status < 400,
+          status: getRes.status,
+        };
+      }
+
+      return { ok: false, status: res.status };
     }
-    return { ok: false, status: res.status };
+    return { ok: true, status: 302 };
   } catch {
     return { ok: false };
   } finally {

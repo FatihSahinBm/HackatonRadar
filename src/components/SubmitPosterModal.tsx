@@ -94,8 +94,7 @@ export function SubmitPosterModal({ open, onClose }: Props) {
           channel: "ai_poster",
           proofUrl: proofUrl.trim(),
           honeypot,
-          aiAuthenticityScore: parseData.authenticityScore,
-          aiFraudFlags: parseData.fraudFlags,
+          aiVerdictToken: parseData.aiVerdictToken,
           event: {
             ...parsed,
             organizer: parsed.organizer || "Topluluk Duyurusu",

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getVerifiedAdmin } from "@/lib/adminAuth";
+import { getVerifiedAdmin, verifySameOrigin } from "@/lib/adminAuth";
 import { listEventsFromDb, saveEventToDb } from "@/lib/db";
 import { HackathonEvent } from "@/types/event";
 
@@ -9,6 +9,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Geçersiz istek kaynağı." }, { status: 403 });
+  }
   const admin = await getVerifiedAdmin(req);
   if (!admin) {
     return NextResponse.json(

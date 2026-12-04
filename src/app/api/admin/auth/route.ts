@@ -4,6 +4,7 @@ import {
   getVerifiedAdmin,
   signAdminSession,
   verifyGoogleIdToken,
+  verifySameOrigin,
 } from "@/lib/adminAuth";
 
 export async function GET(req: NextRequest) {
@@ -15,6 +16,10 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Geçersiz istek kaynağı." }, { status: 403 });
+  }
+
   try {
     const body = (await req.json()) as { credential?: string };
     const result = await verifyGoogleIdToken(body.credential || "");
@@ -27,6 +32,13 @@ export async function POST(req: NextRequest) {
     }
 
     const sessionToken = signAdminSession(result.user);
+    if (!sessionToken) {
+      return NextResponse.json(
+        { error: "Sunucu oturum anahtarı (ADMIN_SECRET) yapılandırılmamış." },
+        { status: 500 }
+      );
+    }
+
     const res = NextResponse.json({
       authenticated: true,
       user: result.user,
@@ -37,7 +49,7 @@ export async function POST(req: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 12, // 12 hours
+      maxAge: 60 * 60 * 12,
     });
 
     return res;
@@ -49,7 +61,10 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "Geçersiz istek kaynağı." }, { status: 403 });
+  }
   const res = NextResponse.json({ ok: true });
   res.cookies.set(ADMIN_COOKIE_NAME, "", {
     httpOnly: true,
