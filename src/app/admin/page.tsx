@@ -193,24 +193,25 @@ export default function AdminModerationPage() {
       />
 
       <header className="border-b border-zinc-800 bg-zinc-950/90">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <img
               src="/logo-icon.svg"
               alt="HackatonRadar Logo"
-              className="w-9 h-9 object-contain drop-shadow-[0_0_8px_rgba(34,197,94,0.45)]"
+              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 object-contain drop-shadow-[0_0_8px_rgba(34,197,94,0.45)]"
             />
-            <span className="font-bold text-white">
+            <span className="font-bold text-white text-sm sm:text-base whitespace-nowrap truncate">
               <span className="italic font-black">
                 Hackaton<span className="text-emerald-400">Radar</span>
-              </span>{" "}
-              • Doğrulama &amp; Moderasyon
+              </span>
+              <span className="hidden sm:inline"> • Doğrulama &amp; Moderasyon</span>
+              <span className="sm:hidden text-xs font-normal text-zinc-400"> • Admin</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {admin && (
-              <div className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-300 bg-zinc-900 border border-zinc-800 px-2.5 sm:px-3 py-1.5 rounded-full">
                 <span className="hidden sm:inline">{admin.email}</span>
                 <button
                   onClick={handleLogout}
@@ -223,9 +224,9 @@ export default function AdminModerationPage() {
             )}
             <Link
               href="/"
-              className="flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl border border-zinc-800"
+              className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs text-zinc-300 hover:text-white px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl border border-zinc-800 whitespace-nowrap"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               Ana Sayfa
             </Link>
           </div>

@@ -154,19 +154,19 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <img
               src="/logo-icon.svg"
               alt="HackatonRadar Logo"
-              className="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(34,197,94,0.45)]"
+              className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 object-contain drop-shadow-[0_0_10px_rgba(34,197,94,0.45)]"
             />
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-black italic tracking-tight text-white">
+                <span className="font-black italic tracking-tight text-white text-sm sm:text-base whitespace-nowrap">
                   Hackaton<span className="text-emerald-400">Radar</span>
                 </span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span className="hidden sm:inline-flex text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                   TR
                 </span>
               </div>
@@ -176,7 +176,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <div className="hidden lg:flex items-center gap-2 text-xs text-zinc-400 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
               <Radio className="w-3.5 h-3.5 text-pink-400" />
               <span>
@@ -190,16 +190,17 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
             </div>
             <Link
               href="/duyur"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 font-semibold text-xs sm:text-sm hover:bg-cyan-500/20 transition"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 font-semibold text-[11px] sm:text-sm whitespace-nowrap hover:bg-cyan-500/20 transition"
             >
-              <Megaphone className="w-4 h-4" />
-              <span>Hackathon Duyur</span>
+              <Megaphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="hidden sm:inline">Hackathon Duyur</span>
+              <span className="sm:hidden">Duyur</span>
             </Link>
             <button
               onClick={() => setModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-emerald-400 transition cursor-pointer"
+              className="flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-[11px] sm:text-sm whitespace-nowrap hover:bg-emerald-400 transition cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="hidden sm:inline">Afiş Bildir (AI)</span>
               <span className="sm:hidden">Afiş AI</span>
             </button>

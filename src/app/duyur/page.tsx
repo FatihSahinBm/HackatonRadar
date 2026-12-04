@@ -243,18 +243,18 @@ export default function OrganizerPublishPage() {
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <img
               src="/logo-icon.svg"
               alt="HackatonRadar Logo"
-              className="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(34,197,94,0.45)]"
+              className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 object-contain drop-shadow-[0_0_10px_rgba(34,197,94,0.45)]"
             />
-            <div>
-              <span className="font-black italic text-white">
+            <div className="flex items-center min-w-0">
+              <span className="font-black italic text-white text-sm sm:text-base whitespace-nowrap">
                 Hackaton<span className="text-emerald-400">Radar</span>
               </span>
-              <span className="ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <span className="hidden sm:inline-flex ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 whitespace-nowrap">
                 Organizatör Portalı
               </span>
             </div>
@@ -262,9 +262,9 @@ export default function OrganizerPublishPage() {
 
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-xs sm:text-sm text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl border border-zinc-800 hover:bg-zinc-900 transition"
+            className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm text-zinc-300 hover:text-white px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl border border-zinc-800 hover:bg-zinc-900 transition whitespace-nowrap shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span>Yarışmalara Dön</span>
           </Link>
         </div>
