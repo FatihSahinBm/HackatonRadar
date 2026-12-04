@@ -1,6 +1,17 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { listEventsFromDb, saveEventToDb } from "@/lib/db";
 import { HackathonEvent } from "@/types/event";
+
+function isAdminAuthorized(req: NextRequest): boolean {
+  const expected = process.env.ADMIN_SECRET?.trim();
+  const provided = req.headers.get("x-admin-secret")?.trim() || "";
+  if (!expected || !provided) return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(provided);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export async function GET() {
   const { events, storageMode } = await listEventsFromDb();
@@ -8,6 +19,17 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  // Prevent unverified direct inserts bypassing /api/submissions moderation queue
+  if (!isAdminAuthorized(req)) {
+    return NextResponse.json(
+      {
+        error:
+          "Doğrudan yayınlama kapalıdır. Lütfen /api/submissions doğrulama akışını kullanın.",
+      },
+      { status: 403 }
+    );
+  }
+
   try {
     const body = (await req.json()) as Partial<HackathonEvent>;
     if (!body.title || !body.id) {
@@ -20,7 +42,7 @@ export async function POST(req: NextRequest) {
     const event: HackathonEvent = {
       id: body.id,
       title: body.title,
-      organizer: body.organizer || "Topluluk Gönderimi",
+      organizer: body.organizer || "Organizatör",
       type: body.type || "hackathon",
       format: body.format || "online",
       city: body.city || "Online",
@@ -34,11 +56,11 @@ export async function POST(req: NextRequest) {
       prizeSummary: body.prizeSummary || "Duyuruda belirtilmiştir",
       prizeTypes: body.prizeTypes?.length ? body.prizeTypes : ["certificate"],
       applyUrl: body.applyUrl || "https://instagram.com",
-      sourcePlatform: body.sourcePlatform || "community_submit",
-      sourceHandle: body.sourceHandle || "Topluluk",
+      sourcePlatform: body.sourcePlatform || "organizer_portal",
+      sourceHandle: body.sourceHandle || "Organizatör",
       sourceUrl: body.sourceUrl || body.applyUrl || "https://instagram.com",
-      description: body.description || "Topluluk tarafından eklendi.",
-      isVerified: Boolean(body.isVerified),
+      description: body.description || "Doğrulanmış etkinlik.",
+      isVerified: true,
       updatedAt: new Date().toISOString(),
     };
 

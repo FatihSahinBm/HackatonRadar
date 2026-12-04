@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Radar,
   Users,
@@ -16,6 +17,9 @@ import {
   Database,
   Clock,
   SlidersHorizontal,
+  Megaphone,
+  ShieldCheck,
+  ArrowRight,
 } from "lucide-react";
 import {
   Eligibility,
@@ -31,6 +35,7 @@ import {
   SOURCE_LABELS,
   matchEventToTeam,
 } from "@/lib/matcher";
+import { TR_CITIES } from "@/lib/cities";
 import { SubmitPosterModal } from "./SubmitPosterModal";
 
 interface Props {
@@ -38,91 +43,7 @@ interface Props {
   trackedClubsCount: number;
 }
 
-const CITIES = [
-  "Hepsi",
-  "Online",
-  "İstanbul",
-  "Ankara",
-  "İzmir",
-  "Gaziantep",
-  "Adana",
-  "Adıyaman",
-  "Afyonkarahisar",
-  "Ağrı",
-  "Aksaray",
-  "Amasya",
-  "Antalya",
-  "Ardahan",
-  "Artvin",
-  "Aydın",
-  "Balıkesir",
-  "Bartın",
-  "Batman",
-  "Bayburt",
-  "Bilecik",
-  "Bingöl",
-  "Bitlis",
-  "Bolu",
-  "Burdur",
-  "Bursa",
-  "Çanakkale",
-  "Çankırı",
-  "Çorum",
-  "Denizli",
-  "Diyarbakır",
-  "Düzce",
-  "Edirne",
-  "Elazığ",
-  "Erzincan",
-  "Erzurum",
-  "Eskişehir",
-  "Giresun",
-  "Gümüşhane",
-  "Hakkari",
-  "Hatay",
-  "Iğdır",
-  "Isparta",
-  "Kahramanmaraş",
-  "Karabük",
-  "Karaman",
-  "Kars",
-  "Kastamonu",
-  "Kayseri",
-  "Kilis",
-  "Kırıkkale",
-  "Kırklareli",
-  "Kırşehir",
-  "Kocaeli",
-  "Konya",
-  "Kütahya",
-  "Malatya",
-  "Manisa",
-  "Mardin",
-  "Mersin",
-  "Muğla",
-  "Muş",
-  "Nevşehir",
-  "Niğde",
-  "Ordu",
-  "Osmaniye",
-  "Rize",
-  "Sakarya",
-  "Samsun",
-  "Şanlıurfa",
-  "Siirt",
-  "Sinop",
-  "Şırnak",
-  "Sivas",
-  "Tekirdağ",
-  "Tokat",
-  "Trabzon",
-  "Tunceli",
-  "Uşak",
-  "Van",
-  "Yalova",
-  "Yozgat",
-  "Zonguldak",
-];
+const CITIES = ["Hepsi", ...TR_CITIES];
 
 const ALL_SKILLS = Object.keys(SKILL_LABELS) as SkillTag[];
 const ALL_TYPES = Object.keys(EVENT_TYPE_LABELS) as EventType[];
@@ -224,8 +145,8 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-2 text-xs text-zinc-400 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden lg:flex items-center gap-2 text-xs text-zinc-400 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
               <Radio className="w-3.5 h-3.5 text-pink-400" />
               <span>
                 <strong className="text-zinc-200">{trackedClubsCount}</strong> TR Kulübü
@@ -236,12 +157,20 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                   : " • $0 Radar"}
               </span>
             </div>
+            <Link
+              href="/duyur"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 font-semibold text-xs sm:text-sm hover:bg-cyan-500/20 transition"
+            >
+              <Megaphone className="w-4 h-4" />
+              <span>Hackathon Duyur</span>
+            </Link>
             <button
               onClick={() => setModalOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-emerald-400 transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-xs sm:text-sm hover:bg-emerald-400 transition cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Afiş Ekle (AI)</span>
+              <span className="hidden sm:inline">Afiş Bildir (AI)</span>
+              <span className="sm:hidden">Afiş AI</span>
             </button>
           </div>
         </div>
@@ -459,6 +388,15 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                       <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-200">
                         {EVENT_TYPE_LABELS[event.type]}
                       </span>
+                      {event.isVerified && (
+                        <span
+                          title="Doğrulanmış yarışma"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
+                        >
+                          <ShieldCheck className="w-3 h-3" />
+                          Doğrulanmış
+                        </span>
+                      )}
                       {event.deadlineExtended && (
                         <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                           Süre Uzatıldı
@@ -577,21 +515,51 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
           })}
         </section>
 
+        {/* Organizer Callout Banner */}
+        <section className="rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 via-zinc-900 to-emerald-500/10 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-cyan-300 text-xs font-semibold uppercase tracking-wider">
+              <Megaphone className="w-4 h-4" />
+              <span>Üniversite Kulüpleri, Teknoparklar &amp; Şirketler İçin</span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold text-white">
+              Hackathon, Game Jam veya CTF mi düzenliyorsun?
+            </h2>
+            <p className="text-sm text-zinc-400 max-w-2xl">
+              Yarışmanı ister afiş yükleyip 5 saniyede AI ile doldur, ister manuel
+              gönder. Otomatik güvenlik doğrulamasından geçip{" "}
+              <strong>Doğrulanmış Organizatör</strong> rozetiyle Türkiye genelindeki
+              binlerce katılımcı ekibe ücretsiz ulaş.
+            </p>
+          </div>
+          <Link
+            href="/duyur"
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-400 text-zinc-950 font-bold text-sm hover:bg-cyan-300 transition"
+          >
+            <span>Yarışmanı Ücretsiz Duyur</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </section>
+
         {/* $0 Architecture Transparency Footer */}
         <footer className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-zinc-400">
           <div className="space-y-1">
             <div className="font-semibold text-zinc-200">
-              Tamamen Ücretsiz ($0/ay) Veri Toplama Boru Hattı
+              Türkiye&apos;nin Doğrulanmış Hackathon &amp; Yarışma Merkezi
             </div>
             <p>
-              GitHub Actions (Cron) • Bright Data Free Tier (5.000 kayıt/ay, {trackedClubsCount} TR
-              kulübü 3 günlük rotasyon ≈ 1.980 kayıt/ay) • CTFtime API • GDG Bevy API •
-              Itch.io • Telegram Public (`t.me/s/`) • Gemini 2.5 Flash-Lite Free VLM.
+              Çok katmanlı sahte ilan koruması (Canlı Link Doğrulaması + .edu.tr/Kurumsal
+              E-posta Skoru + AI Dolandırıcılık Taraması + Moderatör Onayı) • {trackedClubsCount} TR
+              kulübü • CTFtime • GDG • Itch.io.
             </p>
           </div>
-          <div className="shrink-0 text-zinc-500">
-            KVKK &amp; FSEK Uyumlu: Afiş görselleri barındırılmaz, yalnızca kaynak linki
-            ve özet metadata listelenir.
+          <div className="flex items-center gap-4 shrink-0">
+            <Link href="/duyur" className="text-zinc-300 hover:text-white underline">
+              Organizatör Portalı
+            </Link>
+            <Link href="/admin" className="text-zinc-500 hover:text-zinc-300">
+              Moderasyon
+            </Link>
           </div>
         </footer>
       </main>
@@ -599,7 +567,6 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
       <SubmitPosterModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        onAddEvent={(newEv) => setEvents((prev) => [newEv, ...prev])}
       />
     </div>
   );

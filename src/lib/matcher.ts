@@ -34,7 +34,7 @@ export const ELIGIBILITY_LABELS: Record<Eligibility, string> = {
 };
 
 export const SOURCE_LABELS: Record<string, string> = {
-  instagram_brightdata: "Instagram (Bright Data)",
+  instagram_brightdata: "Instagram (Radar)",
   gdg_bevy: "GDG Türkiye API",
   ctftime: "CTFtime API",
   itchio: "Itch.io Jams",
@@ -42,7 +42,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   techcareer: "Techcareer",
   kommunity: "Kommunity",
   telegram: "Telegram Duyuru",
-  community_submit: "Topluluk Gönderimi",
+  community_submit: "Topluluk (Doğrulanmış)",
+  organizer_portal: "Organizatör (Doğrulanmış)",
 };
 
 export function getDaysLeft(

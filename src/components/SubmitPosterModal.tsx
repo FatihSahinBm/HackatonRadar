@@ -1,23 +1,40 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, Upload, X, CheckCircle2, Loader2 } from "lucide-react";
-import { HackathonEvent } from "@/types/event";
+import Link from "next/link";
+import {
+  Sparkles,
+  Upload,
+  X,
+  CheckCircle2,
+  Loader2,
+  ShieldCheck,
+  AlertTriangle,
+  Link2,
+  ArrowRight,
+} from "lucide-react";
+import { VerificationReport } from "@/types/event";
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onAddEvent: (ev: HackathonEvent) => void;
 }
 
-export function SubmitPosterModal({ open, onClose, onAddEvent }: Props) {
+export function SubmitPosterModal({ open, onClose }: Props) {
   const [rawText, setRawText] = useState("");
+  const [proofUrl, setProofUrl] = useState("");
+  const [applyUrl, setApplyUrl] = useState("");
+  const [honeypot, setHoneypot] = useState("");
   const [imageName, setImageName] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
   const [mimeType, setMimeType] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [modeNote, setModeNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    trackingId: string;
+    verification: VerificationReport;
+    title: string;
+  } | null>(null);
 
   if (!open) return null;
 
@@ -28,20 +45,30 @@ export function SubmitPosterModal({ open, onClose, onAddEvent }: Props) {
     setMimeType(file.type);
     const reader = new FileReader();
     reader.onload = () => {
-      const result = reader.result as string;
-      const base64 = result.split(",")[1];
-      setImageBase64(base64);
+      const dataUrl = reader.result as string;
+      setImageBase64(dataUrl.split(",")[1]);
     };
     reader.readAsDataURL(file);
+  };
+
+  const resetAndClose = () => {
+    setResult(null);
+    setError(null);
+    setRawText("");
+    setProofUrl("");
+    setApplyUrl("");
+    setImageName(null);
+    setImageBase64(null);
+    onClose();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setModeNote(null);
     setLoading(true);
     try {
-      const res = await fetch("/api/parse-poster", {
+      // Step 1: Parse poster/text with Gemini 3.5 Flash-Lite + AI Fraud Screening
+      const parseRes = await fetch("/api/parse-poster", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -50,70 +77,43 @@ export function SubmitPosterModal({ open, onClose, onAddEvent }: Props) {
           mimeType,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Bir hata oluştu.");
+      const parseData = await parseRes.json();
+      if (!parseRes.ok) {
+        setError(parseData.error || "Afiş/metin doğrulamadan geçemedi.");
         return;
       }
 
-      const parsed = data.event;
-      const newEvent: HackathonEvent = {
-        id: `community-${Date.now()}`,
-        title: parsed.title || "Yeni Topluluk Yarışması",
-        organizer: parsed.organizer || "Topluluk Gönderimi",
-        type: parsed.type || "hackathon",
-        format: parsed.format || "online",
-        city: parsed.city || "Online",
-        applicationDeadline: parsed.applicationDeadline || "2026-12-30",
-        eventStartDate: parsed.eventStartDate || "2027-01-10",
-        eventEndDate: parsed.eventEndDate || "2027-01-11",
-        minTeamSize: parsed.minTeamSize || 1,
-        maxTeamSize: parsed.maxTeamSize || 4,
-        eligibility: parsed.eligibility || "all",
-        skills: parsed.skills?.length ? parsed.skills : ["ai_ml", "web_mobile"],
-        prizeSummary: parsed.prizeSummary || "Duyuruda belirtilmiştir",
-        prizeTypes: parsed.prizeTypes?.length ? parsed.prizeTypes : ["certificate"],
-        applyUrl: parsed.applyUrl || "https://instagram.com",
-        sourcePlatform: "community_submit",
-        sourceHandle: "Topluluk",
-        sourceUrl: parsed.applyUrl || "https://instagram.com",
-        description:
-          parsed.description || "Topluluk tarafından afiş/duyuru ile eklendi.",
-        isVerified: false,
-        updatedAt: new Date().toISOString(),
-      };
+      const parsed = parseData.event || {};
+      const finalApplyUrl = applyUrl.trim() || parsed.applyUrl || proofUrl.trim();
 
-      // Persist to Neon Postgres on Vercel if DATABASE_URL is connected
-      let persisted = false;
-      try {
-        const saveRes = await fetch("/api/events", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newEvent),
-        });
-        if (saveRes.ok) {
-          const saveData = await saveRes.json();
-          persisted = Boolean(saveData.persisted);
-        }
-      } catch {
-        // fallback to client state
+      // Step 2: Run full anti-fake verification & send to moderation queue
+      const subRes = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: "ai_poster",
+          proofUrl: proofUrl.trim(),
+          honeypot,
+          aiAuthenticityScore: parseData.authenticityScore,
+          aiFraudFlags: parseData.fraudFlags,
+          event: {
+            ...parsed,
+            organizer: parsed.organizer || "Topluluk Duyurusu",
+            applyUrl: finalApplyUrl,
+          },
+        }),
+      });
+      const subData = await subRes.json();
+      if (!subRes.ok) {
+        setError(subData.error || "Doğrulama kontrolünden geçemedi.");
+        return;
       }
 
-      onAddEvent(newEvent);
-      setModeNote(
-        persisted
-          ? "Ayrıştırıldı ve Vercel Cloud veritabanına kalıcı olarak kaydedildi!"
-          : data.mode === "gemini_live"
-          ? "Gemini 3.5 Flash-Lite ile ayrıştırıldı ve listeye eklendi!"
-          : "Önizleme olarak listeye eklendi."
-      );
-      setRawText("");
-      setImageName(null);
-      setImageBase64(null);
-      setTimeout(() => {
-        onClose();
-        setModeNote(null);
-      }, 1400);
+      setResult({
+        trackingId: subData.trackingId,
+        verification: subData.verification,
+        title: parsed.title || "Gönderilen Yarışma",
+      });
     } catch {
       setError("Sunucuya ulaşılamadı.");
     } finally {
@@ -122,100 +122,204 @@ export function SubmitPosterModal({ open, onClose, onAddEvent }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl">
-        <div className="flex items-center justify-between mb-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-900 p-6 shadow-2xl my-8">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-emerald-400" />
             <h2 className="text-lg font-semibold text-white">
-              Afişi At, 5 Saniyede Ekle (AI)
+              Afişi At, AI ile Bildir (Doğrulamalı)
             </h2>
           </div>
           <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
+            onClick={resetAndClose}
+            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
             aria-label="Kapat"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-sm text-zinc-400 mb-4">
-          Instagram Story&apos;de veya WhatsApp grubunda gördüğün bir yarışma
-          afişini ya da duyuru metnini bırak. <strong>Gemini 2.5 Flash-Lite (Ücretsiz Katman)</strong>{" "}
-          tarih, şehir ve ekip kurallarını otomatik çıkarıp radara eklesin.
-        </p>
+        {result ? (
+          <div className="space-y-4 py-2">
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-emerald-300 font-semibold">
+                <ShieldCheck className="w-5 h-5" />
+                <span>Doğrulama Kuyruğuna Alındı!</span>
+              </div>
+              <p className="text-xs text-zinc-300">
+                <strong>{result.title}</strong> sahte ilan kontrollerinden geçti.
+                Moderatör onayından sonra <strong>Doğrulanmış</strong> rozetiyle
+                yayına alınacaktır.
+              </p>
+              <div className="flex items-center justify-between pt-2 border-t border-emerald-500/20 text-xs">
+                <span className="text-zinc-400">Takip Kodu:</span>
+                <span className="font-mono font-bold text-emerald-300 text-sm">
+                  {result.trackingId}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-zinc-400">Otomatik Güven Skoru:</span>
+                <span className="font-bold text-white">
+                  {result.verification.trustScore} / 100
+                </span>
+              </div>
+            </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-700 bg-zinc-950/60 p-5 cursor-pointer hover:border-emerald-500/60 transition">
-            <Upload className="w-6 h-6 text-zinc-400" />
-            <span className="text-sm text-zinc-300">
-              {imageName ? `Seçildi: ${imageName}` : "Afiş Görseli Yükle (PNG / JPG)"}
-            </span>
-            <span className="text-xs text-zinc-500">
-              Telif güvenliği için görsel kaydedilmez, yalnızca RAM&apos;de analiz edilir
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </label>
+            <div className="space-y-1.5">
+              {result.verification.checks.map((c) => (
+                <div
+                  key={c.code}
+                  className="flex items-start gap-2 text-xs rounded-lg bg-zinc-950/70 border border-zinc-800 px-3 py-2"
+                >
+                  {c.status === "pass" ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <div className="font-medium text-zinc-200">{c.label}</div>
+                    <div className="text-zinc-400">{c.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-              veya Duyuru Metni / Instagram Açıklaması Yapıştır
-            </label>
-            <textarea
-              rows={4}
-              value={rawText}
-              onChange={(e) => setRawText(e.target.value)}
-              placeholder="Örn: İTÜ Yapay Zeka Hackathon'u 26 Aralık'ta İstanbul'da! 2-4 kişilik ekiplerle başvur, 100.000 TL ödül..."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
-            />
+            <div className="flex justify-end">
+              <button
+                onClick={resetAndClose}
+                className="px-5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition cursor-pointer"
+              >
+                Tamam
+              </button>
+            </div>
           </div>
+        ) : (
+          <>
+            <p className="text-xs text-zinc-400 mb-4 leading-relaxed">
+              Sahte hackathon&apos;ları engellemek için her afiş{" "}
+              <strong>Gemini AI gerçeklik taraması + canlı link kontrolü</strong>{" "}
+              aşamasından geçip moderatör onayına düşer. Organizatörseniz{" "}
+              <Link
+                href="/duyur"
+                onClick={onClose}
+                className="text-emerald-400 hover:underline inline-flex items-center gap-0.5 font-medium"
+              >
+                Organizatör Portalını <ArrowRight className="w-3 h-3" />
+              </Link>{" "}
+              kullanarak <code>.edu.tr</code>/kurumsal maille hızlı onay alabilirsiniz.
+            </p>
 
-          {error && (
-            <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-2 text-xs text-red-300">
-              {error}
-            </div>
-          )}
+            <form onSubmit={handleSubmit} className="space-y-3.5">
+              {/* Hidden anti-bot honeypot */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="hidden"
+                aria-hidden="true"
+              />
 
-          {modeNote && (
-            <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-300">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{modeNote}</span>
-            </div>
-          )}
+              <label className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-zinc-700 bg-zinc-950/60 p-4 cursor-pointer hover:border-emerald-500/60 transition">
+                <Upload className="w-5 h-5 text-zinc-400" />
+                <span className="text-sm text-zinc-300">
+                  {imageName
+                    ? `Seçildi: ${imageName}`
+                    : "Afiş Görseli Yükle (PNG / JPG)"}
+                </span>
+                <span className="text-[11px] text-zinc-500">
+                  Görsel kaydedilmez, yalnızca RAM&apos;de AI ile analiz edilir
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+              </label>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
-            >
-              Vazgeç
-            </button>
-            <button
-              type="submit"
-              disabled={loading || (!rawText.trim() && !imageBase64)}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 disabled:opacity-40 transition"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Ayrıştırılıyor...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  Analiz Et & Radara Ekle
-                </>
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                  Duyuru Metni / Instagram Açıklaması
+                </label>
+                <textarea
+                  rows={3}
+                  value={rawText}
+                  onChange={(e) => setRawText(e.target.value)}
+                  placeholder="Örn: İTÜ Yapay Zeka Hackathon'u 26 Aralık'ta! 2-4 kişilik ekipler..."
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 mb-1">
+                  <Link2 className="w-3.5 h-3.5 text-emerald-400" />
+                  Resmi Duyuru Kanıt Linki (Zorunlu) *
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={proofUrl}
+                  onChange={(e) => setProofUrl(e.target.value)}
+                  placeholder="https://instagram.com/p/... veya kulüp/üniversite duyuru linki"
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1">
+                  Başvuru Formu Linki (Varsa — yoksa kanıt linki kullanılır)
+                </label>
+                <input
+                  type="url"
+                  value={applyUrl}
+                  onChange={(e) => setApplyUrl(e.target.value)}
+                  placeholder="https://forms.gle/... veya https://kommunity.com/..."
+                  className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-3 py-2 text-xs text-red-300">
+                  {error}
+                </div>
               )}
-            </button>
-          </div>
-        </form>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={resetAndClose}
+                  className="px-4 py-2 rounded-xl text-sm text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+                >
+                  Vazgeç
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    loading ||
+                    (!rawText.trim() && !imageBase64) ||
+                    !proofUrl.trim()
+                  }
+                  className="flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 disabled:opacity-40 transition cursor-pointer"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Doğrulanıyor...
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4" />
+                      Doğrula &amp; Onaya Gönder
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
       </div>
     </div>
   );

@@ -25,7 +25,8 @@ export type SourcePlatform =
   | "techcareer"
   | "kommunity"
   | "telegram"
-  | "community_submit";
+  | "community_submit"
+  | "organizer_portal";
 
 export interface HackathonEvent {
   id: string;
@@ -69,4 +70,37 @@ export interface MatchResult {
   reasons: string[];
   warnings: string[];
   daysLeft: number | null;
+}
+
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type SubmissionChannel = "organizer_form" | "ai_poster";
+
+export interface VerificationCheck {
+  code: string;
+  label: string;
+  status: "pass" | "warn" | "fail";
+  detail: string;
+}
+
+export interface VerificationReport {
+  trustScore: number; // 0 - 100
+  riskLevel: "low" | "medium" | "high";
+  autoRejected: boolean;
+  rejectReason?: string;
+  checks: VerificationCheck[];
+}
+
+export interface EventSubmission {
+  trackingId: string; // e.g. HR-8492A
+  status: SubmissionStatus;
+  channel: SubmissionChannel;
+  organizerEmail?: string;
+  organizerRole?: string; // e.g. "Üniversite Kulübü", "Şirket / Teknopark", "Topluluk"
+  proofUrl: string; // Official Instagram/Web announcement URL
+  event: HackathonEvent;
+  verification: VerificationReport;
+  submittedAt: string;
+  reviewedAt?: string;
+  reviewNote?: string;
 }
