@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import {
   ShieldCheck,
-  Lock,
   CheckCircle2,
   XCircle,
   AlertTriangle,
@@ -12,44 +12,144 @@ import {
   Loader2,
   ArrowLeft,
   RefreshCw,
+  LogOut,
+  ShieldAlert,
 } from "lucide-react";
 import { EventSubmission } from "@/types/event";
 
+interface AdminUser {
+  email: string;
+  name: string;
+  picture?: string;
+}
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (opts: {
+            client_id: string;
+            callback: (res: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            el: HTMLElement,
+            opts: Record<string, unknown>
+          ) => void;
+          disableAutoSelect: () => void;
+        };
+      };
+    };
+  }
+}
+
+const GOOGLE_CLIENT_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+  "899400296998-7pspum087vdfe6778cp4gtm9lamtakmn.apps.googleusercontent.com";
+
 export default function AdminModerationPage() {
-  const [secret, setSecret] = useState("");
-  const [authenticated, setAuthenticated] = useState(false);
+  const [admin, setAdmin] = useState<AdminUser | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [gisReady, setGisReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<EventSubmission[]>([]);
-  const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [filter, setFilter] = useState<
+    "pending" | "approved" | "rejected" | "all"
+  >("pending");
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
-  const loadSubmissions = async (adminKey: string) => {
+  const loadSubmissions = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/submissions", {
-        headers: { "x-admin-secret": adminKey },
-      });
+      const res = await fetch("/api/admin/submissions");
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Yetkisiz erişim.");
-        setAuthenticated(false);
+        setAdmin(null);
         return;
       }
       setSubmissions(data.submissions || []);
-      setAuthenticated(true);
     } catch {
       setError("Sunucuya bağlanılamadı.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!secret.trim()) return;
-    await loadSubmissions(secret.trim());
+  const handleGoogleCredential = useCallback(
+    async (response: { credential?: string }) => {
+      if (!response.credential) {
+        setError("Google giriş jetonu alınamadı.");
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/admin/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ credential: response.credential }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.authenticated) {
+          setError(data.error || "Bu hesap moderatör listesinde değil.");
+          setAdmin(null);
+          return;
+        }
+        setAdmin(data.user);
+        await loadSubmissions();
+      } catch {
+        setError("Google doğrulama isteği başarısız oldu.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [loadSubmissions]
+  );
+
+  // Check existing HttpOnly session cookie on load
+  useEffect(() => {
+    fetch("/api/admin/auth")
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then(async (data) => {
+        if (data.authenticated && data.user) {
+          setAdmin(data.user);
+          await loadSubmissions();
+        }
+      })
+      .catch(() => {})
+      .finally(() => setCheckingSession(false));
+  }, [loadSubmissions]);
+
+  // Render Google Sign-In button once GIS script is loaded and user is logged out
+  useEffect(() => {
+    if (checkingSession || admin || !gisReady || !googleBtnRef.current) return;
+    if (!window.google?.accounts?.id) return;
+
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+    });
+    googleBtnRef.current.innerHTML = "";
+    window.google.accounts.id.renderButton(googleBtnRef.current, {
+      theme: "filled_black",
+      size: "large",
+      shape: "pill",
+      text: "signin_with",
+      locale: "tr",
+      width: 300,
+    });
+  }, [checkingSession, admin, gisReady, handleGoogleCredential]);
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    window.google?.accounts?.id?.disableAutoSelect();
+    setAdmin(null);
+    setSubmissions([]);
+    setError(null);
   };
 
   const handleDecision = async (
@@ -59,22 +159,20 @@ export default function AdminModerationPage() {
     let reviewNote = "";
     if (decision === "rejected") {
       reviewNote =
-        window.prompt("Reddetme nedeni (opsiyonel — takip ekranında görünür):") ||
-        "Resmi duyuru doğrulanamadı.";
+        window.prompt(
+          "Reddetme nedeni (opsiyonel — başvuru takip ekranında görünür):"
+        ) || "Resmi duyuru doğrulanamadı.";
     }
 
     setActionLoadingId(trackingId);
     try {
       const res = await fetch("/api/admin/submissions", {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-secret": secret.trim(),
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ trackingId, decision, reviewNote }),
       });
       if (res.ok) {
-        await loadSubmissions(secret.trim());
+        await loadSubmissions();
       }
     } finally {
       setActionLoadingId(null);
@@ -88,61 +186,85 @@ export default function AdminModerationPage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        strategy="afterInteractive"
+        onLoad={() => setGisReady(true)}
+      />
+
       <header className="border-b border-zinc-800 bg-zinc-950/90">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-emerald-400" />
             <span className="font-bold text-white">
               HackRadar TR • Doğrulama &amp; Moderasyon
             </span>
           </div>
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl border border-zinc-800"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Ana Sayfa
-          </Link>
+
+          <div className="flex items-center gap-3">
+            {admin && (
+              <div className="flex items-center gap-2 text-xs text-zinc-300 bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-full">
+                <span className="hidden sm:inline">{admin.email}</span>
+                <button
+                  onClick={handleLogout}
+                  title="Çıkış Yap"
+                  className="text-zinc-400 hover:text-rose-400 transition cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+            <Link
+              href="/"
+              className="flex items-center gap-1.5 text-xs text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl border border-zinc-800"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Ana Sayfa
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        {!authenticated ? (
-          <div className="max-w-md mx-auto mt-12 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-6 space-y-4">
-            <div className="flex items-center gap-2 text-white font-semibold">
-              <Lock className="w-5 h-5 text-emerald-400" />
-              <span>Moderatör Girişi</span>
+        {checkingSession ? (
+          <div className="flex items-center justify-center py-24 text-zinc-400 text-sm gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            Oturum kontrol ediliyor...
+          </div>
+        ) : !admin ? (
+          <div className="max-w-md mx-auto mt-12 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-7 space-y-5 text-center">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+              <ShieldCheck className="w-6 h-6 text-emerald-400" />
             </div>
-            <p className="text-xs text-zinc-400">
-              Bekleyen organizatör ve AI afiş başvurularını inceleyip yayına
-              almak için Vercel ortam değişkenindeki <code>ADMIN_SECRET</code>{" "}
-              anahtarını girin.
-            </p>
-            <form onSubmit={handleLogin} className="space-y-3">
-              <input
-                type="password"
-                value={secret}
-                onChange={(e) => setSecret(e.target.value)}
-                placeholder="Admin anahtarı..."
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500"
-              />
-              {error && (
-                <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
-                  {error}
-                </div>
-              )}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-semibold text-sm hover:bg-emerald-400 transition cursor-pointer"
-              >
-                {loading ? (
+
+            <div className="space-y-1.5">
+              <h1 className="text-lg font-bold text-white">
+                Yetkili Moderatör Girişi
+              </h1>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Bu panele yalnızca <strong>izinli (whitelist) Google hesapları</strong>{" "}
+                erişebilir. Şifre kullanılmaz; kimliğiniz sunucuda Google ID
+                Token ile doğrulanır.
+              </p>
+            </div>
+
+            <div className="flex justify-center pt-1">
+              {loading ? (
+                <div className="flex items-center gap-2 text-xs text-emerald-300 py-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  "Giriş Yap"
-                )}
-              </button>
-            </form>
+                  Google hesabı doğrulanıyor...
+                </div>
+              ) : (
+                <div ref={googleBtnRef} className="min-h-[44px]" />
+              )}
+            </div>
+
+            {error && (
+              <div className="flex items-start gap-2 text-left text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
+                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+                <span>{error}</span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-6">
@@ -171,7 +293,7 @@ export default function AdminModerationPage() {
               </div>
 
               <button
-                onClick={() => loadSubmissions(secret.trim())}
+                onClick={() => loadSubmissions()}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900 text-xs text-zinc-300 hover:text-white cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
@@ -270,7 +392,6 @@ export default function AdminModerationPage() {
                         {sub.event.description}
                       </p>
 
-                      {/* Proof & Apply links */}
                       <div className="flex flex-wrap gap-3 text-xs">
                         <a
                           href={sub.proofUrl}
@@ -292,7 +413,6 @@ export default function AdminModerationPage() {
                         </a>
                       </div>
 
-                      {/* Automated Checks Breakdown */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-zinc-800">
                         {sub.verification.checks.map((c) => (
                           <div

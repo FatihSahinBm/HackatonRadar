@@ -1,31 +1,23 @@
-import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { getVerifiedAdmin } from "@/lib/adminAuth";
 import { listSubmissionsFromDb, reviewSubmissionInDb } from "@/lib/db";
 
-function isAdminAuthorized(req: NextRequest): boolean {
-  const expected = process.env.ADMIN_SECRET?.trim();
-  const provided = req.headers.get("x-admin-secret")?.trim() || "";
-  if (!expected || !provided) return false;
-  const a = Buffer.from(expected);
-  const b = Buffer.from(provided);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
 export async function GET(req: NextRequest) {
-  if (!isAdminAuthorized(req)) {
+  const admin = await getVerifiedAdmin(req);
+  if (!admin) {
     return NextResponse.json(
-      { error: "Yetkisiz erişim. Geçerli bir admin anahtarı girin." },
+      { error: "Yetkisiz erişim. Yetkili Google hesabınızla giriş yapın." },
       { status: 401 }
     );
   }
 
   const { submissions, storageMode } = await listSubmissionsFromDb();
-  return NextResponse.json({ submissions, storageMode });
+  return NextResponse.json({ submissions, storageMode, admin });
 }
 
 export async function PATCH(req: NextRequest) {
-  if (!isAdminAuthorized(req)) {
+  const admin = await getVerifiedAdmin(req);
+  if (!admin) {
     return NextResponse.json(
       { error: "Yetkisiz erişim." },
       { status: 401 }

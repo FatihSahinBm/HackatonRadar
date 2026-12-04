@@ -1,17 +1,7 @@
-import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { getVerifiedAdmin } from "@/lib/adminAuth";
 import { listEventsFromDb, saveEventToDb } from "@/lib/db";
 import { HackathonEvent } from "@/types/event";
-
-function isAdminAuthorized(req: NextRequest): boolean {
-  const expected = process.env.ADMIN_SECRET?.trim();
-  const provided = req.headers.get("x-admin-secret")?.trim() || "";
-  if (!expected || !provided) return false;
-  const a = Buffer.from(expected);
-  const b = Buffer.from(provided);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
 
 export async function GET() {
   const { events, storageMode } = await listEventsFromDb();
@@ -19,12 +9,12 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  // Prevent unverified direct inserts bypassing /api/submissions moderation queue
-  if (!isAdminAuthorized(req)) {
+  const admin = await getVerifiedAdmin(req);
+  if (!admin) {
     return NextResponse.json(
       {
         error:
-          "Doğrudan yayınlama kapalıdır. Lütfen /api/submissions doğrulama akışını kullanın.",
+          "Doğrudan yayınlama yalnızca yetkili moderatörlere açıktır. Lütfen /api/submissions doğrulama akışını kullanın.",
       },
       { status: 403 }
     );
