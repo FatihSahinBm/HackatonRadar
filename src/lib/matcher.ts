@@ -50,10 +50,18 @@ export function getDaysLeft(
   isoDate: string,
   referenceNowMs: number | null
 ): number | null {
-  if (referenceNowMs === null) return null;
-  const target = new Date(`${isoDate}T23:59:59+03:00`);
-  const diffMs = target.getTime() - referenceNowMs;
-  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  if (referenceNowMs === null || !isoDate) return null;
+  // Calendar-day difference in Turkey time (UTC+3)
+  const trNow = new Date(referenceNowMs + 3 * 60 * 60 * 1000);
+  const todayUtcMidnight = Date.UTC(
+    trNow.getUTCFullYear(),
+    trNow.getUTCMonth(),
+    trNow.getUTCDate()
+  );
+  const parts = isoDate.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  const targetUtcMidnight = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  return Math.round((targetUtcMidnight - todayUtcMidnight) / (1000 * 60 * 60 * 24));
 }
 
 export function matchEventToTeam(

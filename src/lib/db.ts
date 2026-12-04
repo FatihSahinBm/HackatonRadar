@@ -24,6 +24,22 @@ function hasVercelBlob(): boolean {
   return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
+function isWithinListingWindow(ev: HackathonEvent): boolean {
+  if (!ev.applicationDeadline) return true;
+  const trNow = new Date(Date.now() + 3 * 60 * 60 * 1000);
+  const todayMidnight = Date.UTC(
+    trNow.getUTCFullYear(),
+    trNow.getUTCMonth(),
+    trNow.getUTCDate()
+  );
+  const parts = ev.applicationDeadline.slice(0, 10).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return true;
+  const targetMidnight = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  const diffDays = Math.round((targetMidnight - todayMidnight) / (1000 * 60 * 60 * 24));
+  // Hide completely once more than 2 days have passed after deadline
+  return diffDays >= -2;
+}
+
 function mergeEvents(
   primary: HackathonEvent[],
   seed: HackathonEvent[]
@@ -31,11 +47,13 @@ function mergeEvents(
   const map = new Map<string, HackathonEvent>();
   for (const ev of seed) map.set(ev.id, ev);
   for (const ev of primary) map.set(ev.id, ev);
-  return Array.from(map.values()).sort((a, b) =>
-    (a.applicationDeadline || "9999-12-31").localeCompare(
-      b.applicationDeadline || "9999-12-31"
-    )
-  );
+  return Array.from(map.values())
+    .filter(isWithinListingWindow)
+    .sort((a, b) =>
+      (a.applicationDeadline || "9999-12-31").localeCompare(
+        b.applicationDeadline || "9999-12-31"
+      )
+    );
 }
 
 async function ensureSchemaAndSeed(sql: NeonQueryFunction<false, false>) {
@@ -123,7 +141,7 @@ export async function listEventsFromDb(): Promise<{
       `) as Array<{ payload: HackathonEvent }>;
 
       return {
-        events: rows.map((r) => r.payload),
+        events: rows.map((r) => r.payload).filter(isWithinListingWindow),
         storageMode: "neon_postgres",
       };
     } catch (err) {
@@ -141,7 +159,7 @@ export async function listEventsFromDb(): Promise<{
   }
 
   return {
-    events: seedEvents as HackathonEvent[],
+    events: (seedEvents as HackathonEvent[]).filter(isWithinListingWindow),
     storageMode: "json_fallback",
   };
 }

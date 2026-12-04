@@ -113,13 +113,23 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
         );
       })
       .map((ev) => matchEventToTeam(ev, profile, nowMs))
-      .sort(
-        (a, b) =>
+      // 2 günden fazla süresi dolmuş olanları komple gizle
+      .filter((m) => m.daysLeft === null || m.daysLeft >= -2)
+      .sort((a, b) => {
+        // Süresi dolanları (daysLeft < 0) her zaman listenin en altına al
+        const aExpired = a.daysLeft !== null && a.daysLeft < 0 ? 1 : 0;
+        const bExpired = b.daysLeft !== null && b.daysLeft < 0 ? 1 : 0;
+        if (aExpired !== bExpired) return aExpired - bExpired;
+        return (
           b.score - a.score || (a.daysLeft ?? 999) - (b.daysLeft ?? 999)
-      );
+        );
+      });
   }, [events, profile, searchQuery, nowMs]);
 
-  const highMatchCount = rankedMatches.filter((m) => m.score >= 75).length;
+  const activeMatches = rankedMatches.filter(
+    (m) => m.daysLeft === null || m.daysLeft >= 0
+  );
+  const highMatchCount = activeMatches.filter((m) => m.score >= 75).length;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
@@ -199,7 +209,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
               </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-2.5 text-center">
                 <div className="text-xl font-bold text-white">
-                  {rankedMatches.length}
+                  {activeMatches.length}
                 </div>
                 <div className="text-[11px] text-zinc-400">Aktif Yarışma</div>
               </div>
@@ -364,17 +374,23 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
         {/* Ranked Event Cards Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {rankedMatches.map(({ event, score, reasons, warnings, daysLeft }) => {
-            const scoreStyle =
-              score >= 80
-                ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-                : score >= 60
-                ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
-                : "bg-zinc-800 text-zinc-400 border-zinc-700";
+            const isExpired = daysLeft !== null && daysLeft < 0;
+            const scoreStyle = isExpired
+              ? "bg-zinc-800/80 text-zinc-500 border-zinc-700"
+              : score >= 80
+              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+              : score >= 60
+              ? "bg-amber-500/15 text-amber-300 border-amber-500/40"
+              : "bg-zinc-800 text-zinc-400 border-zinc-700";
 
             return (
               <article
                 key={event.id}
-                className="group rounded-2xl border border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700 p-5 flex flex-col justify-between gap-4 transition"
+                className={`group rounded-2xl border p-5 flex flex-col justify-between gap-4 transition ${
+                  isExpired
+                    ? "border-zinc-800/60 bg-zinc-900/30 opacity-60 hover:opacity-85"
+                    : "border-zinc-800/90 bg-zinc-900/60 hover:border-zinc-700"
+                }`}
               >
                 <div className="space-y-3">
                   {/* Top Badges Row */}
@@ -406,7 +422,9 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
 
                     <div
                       className={`flex items-center gap-1 text-xs font-mono shrink-0 ${
-                        daysLeft !== null && daysLeft <= 5
+                        isExpired
+                          ? "text-zinc-500 font-semibold"
+                          : daysLeft !== null && daysLeft <= 5
                           ? "text-rose-400 font-semibold"
                           : "text-zinc-400"
                       }`}
@@ -416,6 +434,8 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                         ? event.applicationDeadline
                         : daysLeft > 0
                         ? `Son ${daysLeft} gün`
+                        : daysLeft === 0
+                        ? "Son gün (Bugün)"
                         : "Süresi Doldu"}
                     </div>
                   </div>
