@@ -1,74 +1,148 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="hrGreen" x1="60" y1="60" x2="452" y2="452" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#86efac" />
-      <stop offset="45%" stop-color="#22c55e" />
-      <stop offset="100%" stop-color="#059669" />
+    <!-- Top outer arc: bright neon lime at top fading to vibrant emerald on sides -->
+    <linearGradient id="topArcGrad" x1="256" y1="60" x2="256" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dfa62" />
+      <stop offset="55%" stop-color="#2ee062" />
+      <stop offset="100%" stop-color="#17b451" />
     </linearGradient>
-    <linearGradient id="hrSweep" x1="256" y1="256" x2="380" y2="115" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.95" />
-      <stop offset="65%" stop-color="#22c55e" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+
+    <!-- Bottom outer arc: emerald sides darkening to rich forest emerald at bottom -->
+    <linearGradient id="bottomArcGrad" x1="256" y1="290" x2="256" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1ec859" />
+      <stop offset="55%" stop-color="#0f9542" />
+      <stop offset="100%" stop-color="#08662e" />
     </linearGradient>
-    <radialGradient id="hrGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#4ade80" stop-opacity="0.45" />
-      <stop offset="60%" stop-color="#10b981" stop-opacity="0.12" />
-      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+
+    <!-- Left and right chevrons: top-lit lime to emerald -->
+    <linearGradient id="chevronGrad" x1="0" y1="196" x2="0" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7ef964" />
+      <stop offset="48%" stop-color="#27d45c" />
+      <stop offset="100%" stop-color="#109644" />
+    </linearGradient>
+
+    <!-- Inner radar screen dark radial fill -->
+    <radialGradient id="screenBg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#081f10" />
+      <stop offset="55%" stop-color="#030c06" />
+      <stop offset="100%" stop-color="#020503" />
     </radialGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="7" result="blur" />
+
+    <!-- Radar sweep angular fade (sharp bright leading edge at 2 o'clock, fading up-left) -->
+    <linearGradient id="sweepGrad" x1="406" y1="176" x2="312" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b8ff85" stop-opacity="0.96" />
+      <stop offset="28%" stop-color="#5cf46a" stop-opacity="0.72" />
+      <stop offset="68%" stop-color="#22c55e" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Subtle highlight on outer ring where sweep lands -->
+    <linearGradient id="sweepArcHighlight" x1="350" y1="90" x2="430" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86ff6a" stop-opacity="0.1" />
+      <stop offset="70%" stop-color="#b8ff85" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#d8ffad" stop-opacity="1" />
+    </linearGradient>
+
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5.5" result="blur" />
       <feMerge>
         <feMergeNode in="blur" />
         <feMergeNode in="SourceGraphic" />
       </feMerge>
     </filter>
+
+    <filter id="beamGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="screenClip">
+      <circle cx="256" cy="256" r="147" />
+    </clipPath>
   </defs>
 
-  <!-- Subtle radial backdrop glow -->
-  <circle cx="256" cy="256" r="228" fill="url(#hrGlow)" />
+  <!-- Dark circular radar screen -->
+  <circle cx="256" cy="256" r="147" fill="url(#screenBg)" />
 
-  <!-- Outer segmented radar ring -->
-  <circle cx="256" cy="256" r="168" stroke="url(#hrGreen)" stroke-width="18" stroke-dasharray="470 58 470 58" stroke-dashoffset="-14" stroke-linecap="round" />
+  <!-- Radar screen inner rings & crosshair -->
+  <g clip-path="url(#screenClip)">
+    <circle cx="256" cy="256" r="99" stroke="#22c55e" stroke-opacity="0.62" stroke-width="2.6" />
+    <circle cx="256" cy="256" r="53" stroke="#22c55e" stroke-opacity="0.46" stroke-width="2.2" />
+    <line x1="109" y1="256" x2="403" y2="256" stroke="#22c55e" stroke-opacity="0.58" stroke-width="2.4" />
+    <line x1="256" y1="109" x2="256" y2="403" stroke="#22c55e" stroke-opacity="0.58" stroke-width="2.4" />
+  </g>
 
-  <!-- Inner radar rings & crosshair -->
-  <circle cx="256" cy="256" r="134" stroke="#22c55e" stroke-opacity="0.48" stroke-width="3" />
-  <circle cx="256" cy="256" r="88" stroke="#22c55e" stroke-opacity="0.32" stroke-width="2.5" />
-  <line x1="122" y1="256" x2="390" y2="256" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2.5" />
-  <line x1="256" y1="122" x2="256" y2="390" stroke="#22c55e" stroke-opacity="0.35" stroke-width="2.5" />
+  <!-- Inner radar screen border -->
+  <circle cx="256" cy="256" r="147" stroke="#22c55e" stroke-opacity="0.88" stroke-width="3.2" />
 
-  <!-- Radar sweep wedge (top-right quadrant) -->
-  <path d="M256 256 L338 118 A160 160 0 0 1 395 178 Z" fill="url(#hrSweep)" />
-  <line x1="256" y1="256" x2="368" y2="144" stroke="#86efac" stroke-width="5" stroke-linecap="round" filter="url(#glow)" />
-
-  <!-- Left < code bracket -->
-  <path d="M108 198 L34 256 L108 314 L132 292 L84 256 L132 220 Z" fill="url(#hrGreen)" filter="url(#glow)" />
-  <!-- Right > code bracket -->
-  <path d="M404 198 L478 256 L404 314 L380 292 L428 256 L380 220 Z" fill="url(#hrGreen)" filter="url(#glow)" />
-
-  <!-- Turkey map silhouette (center) -->
+  <!-- Outer segmented thick ring: Top arc (~202° to ~338° -> gap on left/right) -->
+  <!-- Radius 184; gap from -19 deg to +19 deg on right and 161 deg to 199 deg on left -->
+  <!-- Top arc start (199 deg): x = 256 - 184*cos(19)=82.0, y = 256 - 184*sin(19)=196.1 -->
+  <!-- Top arc end (341 deg):   x = 256 + 184*cos(19)=430.0, y = 256 - 184*sin(19)=196.1 -->
   <path
-    d="M174 234 L188 228 L200 236 L214 238 L226 232 L246 229 L266 227 L286 232 L308 231 L324 238 L338 235 L344 246 L339 258 L346 268 L335 277 L318 279 L302 277 L284 282 L268 281 L254 288 L236 287 L219 283 L204 287 L186 280 L178 269 L172 256 L177 245 Z"
-    fill="#14532d"
-    fill-opacity="0.88"
-    stroke="#4ade80"
-    stroke-width="3"
-    stroke-linejoin="round"
-  />
-  <!-- Thrace (Trakya) -->
-  <path
-    d="M168 224 L183 221 L188 230 L174 234 L165 231 Z"
-    fill="#14532d"
-    fill-opacity="0.9"
-    stroke="#4ade80"
-    stroke-width="2.5"
-    stroke-linejoin="round"
+    d="M 82 196.1 A 184 184 0 0 1 430 196.1"
+    stroke="url(#topArcGrad)"
+    stroke-width="17"
+    stroke-linecap="butt"
   />
 
-  <!-- Center glowing beacon & radar blips -->
-  <circle cx="256" cy="256" r="11" fill="#bbf7d0" filter="url(#glow)" />
-  <circle cx="256" cy="256" r="6" fill="#ffffff" />
-  <circle cx="198" cy="186" r="7" fill="#86efac" filter="url(#glow)" />
-  <circle cx="352" cy="238" r="6.5" fill="#86efac" filter="url(#glow)" />
-  <circle cx="182" cy="306" r="6.5" fill="#86efac" filter="url(#glow)" />
-  <circle cx="316" cy="336" r="6" fill="#86efac" filter="url(#glow)" />
+  <!-- Bottom arc start (19 deg): x = 430, y = 315.9 -> end (161 deg): x = 82, y = 315.9 -->
+  <path
+    d="M 430 315.9 A 184 184 0 0 1 82 315.9"
+    stroke="url(#bottomArcGrad)"
+    stroke-width="17"
+    stroke-linecap="butt"
+  />
+
+  <!-- Glowing radar sweep wedge extending cleanly from center to outer ring (from ~12:40 to ~2:00) -->
+  <!-- Leading edge angle = -30 deg: outer point (r=184) = (256+159.35, 256-92) = (415.35, 164) -->
+  <!-- Trailing edge angle = -76 deg: outer point (r=184) = (256+44.5, 256-178.5) = (300.5, 77.5) -->
+  <path
+    d="M 256 256 L 300.5 77.5 A 184 184 0 0 1 415.35 164 Z"
+    fill="url(#sweepGrad)"
+  />
+  <!-- Bright highlight segment on top-right outer arc where sweep meets the ring -->
+  <path
+    d="M 332 88.5 A 184 184 0 0 1 415.35 164"
+    stroke="url(#sweepArcHighlight)"
+    stroke-width="17"
+    stroke-linecap="butt"
+    filter="url(#beamGlow)"
+  />
+  <!-- Crisp luminous leading sweep line -->
+  <line
+    x1="256"
+    y1="256"
+    x2="413"
+    y2="165.4"
+    stroke="#ccff9e"
+    stroke-width="4"
+    stroke-linecap="round"
+    filter="url(#softGlow)"
+  />
+
+  <!-- Detached Left < chevron (rounded outer apex, clean inner vertical ends matching Image 2) -->
+  <path
+    d="M 88 205 L 62 205 L 18.5 245.5 Q 8 256 18.5 266.5 L 62 307 L 88 307 L 88 286 L 56 256 L 88 226 Z"
+    fill="url(#chevronGrad)"
+  />
+
+  <!-- Detached Right > chevron (mirror of left chevron) -->
+  <path
+    d="M 424 205 L 450 205 L 493.5 245.5 Q 504 256 493.5 266.5 L 450 307 L 424 307 L 424 286 L 456 256 L 424 226 Z"
+    fill="url(#chevronGrad)"
+  />
+
+  <!-- Exact 4 glowing radar blips + central beacon -->
+  <circle cx="188" cy="158" r="8.5" fill="#86ff6a" filter="url(#softGlow)" />
+  <circle cx="155" cy="316" r="8.5" fill="#7bfa66" filter="url(#softGlow)" />
+  <circle cx="378" cy="236" r="8" fill="#7bfa66" filter="url(#softGlow)" />
+  <circle cx="337" cy="336" r="8" fill="#7bfa66" filter="url(#softGlow)" />
+
+  <!-- Center glowing beacon -->
+  <circle cx="256" cy="256" r="14" fill="#7cfc62" filter="url(#softGlow)" />
+  <circle cx="256" cy="256" r="8" fill="#c7ff9e" />
 </svg>
