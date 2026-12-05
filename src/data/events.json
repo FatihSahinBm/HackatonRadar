@@ -197,6 +197,34 @@
     "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
+    "id": "ctftime-3490",
+    "title": "Cyber Ninja CTF 2026 - BLACKOUT",
+    "organizer": "OteriHack",
+    "type": "ctf",
+    "format": "online",
+    "city": "Online",
+    "applicationDeadline": "2026-12-19",
+    "eventStartDate": "2026-12-19",
+    "eventEndDate": "2026-12-20",
+    "minTeamSize": 1,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "cyber_ctf"
+    ],
+    "prizeSummary": "CTFtime Ağırlık: 0 • Global Sıralama",
+    "prizeTypes": [
+      "certificate"
+    ],
+    "applyUrl": "https://www.cyber-ninja-ctf.fr/",
+    "sourcePlatform": "ctftime",
+    "sourceHandle": "CTFtime",
+    "sourceUrl": "https://ctftime.org/event/3490/",
+    "description": "RÉSERVÉ UNIQUEMENT AUX LYCÉENS  # Cyber Ninja CTF 2026 – BLACKOUT  Gardez Paris allumé !  Le Cyber Ninja CTF revient pour sa 3e édition avec BLACKOUT, une compétition nationale de cybersécur",
+    "isVerified": true,
+    "updatedAt": "2026-12-05T14:52:03.658980Z"
+  },
+  {
     "id": "disc-t3-gemstone-challenge",
     "title": "T3 Gemstone Challenge",
     "organizer": "T3 Vakfı",
