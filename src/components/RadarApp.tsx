@@ -77,7 +77,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
     level: "university",
     city: "Hepsi",
     preferOnline: false,
-    skills: ["ai_ml", "web_mobile"],
+    skills: [],
     eventTypes: [],
     prioritizeCashPrize: false,
   });
