@@ -255,6 +255,34 @@
     "updatedAt": "2026-12-05T14:52:03.658980Z"
   },
   {
+    "id": "ctftime-3472",
+    "title": "BackdoorCTF 2026",
+    "organizer": "InfoSecIITR",
+    "type": "ctf",
+    "format": "online",
+    "city": "Online",
+    "applicationDeadline": "2026-12-19",
+    "eventStartDate": "2026-12-19",
+    "eventEndDate": "2026-12-20",
+    "minTeamSize": 1,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "cyber_ctf"
+    ],
+    "prizeSummary": "CTFtime Ağırlık: 77.38 • Global Sıralama",
+    "prizeTypes": [
+      "certificate"
+    ],
+    "applyUrl": "https://backdoor.infoseciitr.in/",
+    "sourcePlatform": "ctftime",
+    "sourceHandle": "CTFtime",
+    "sourceUrl": "https://ctftime.org/event/3472/",
+    "description": "BackdoorCTF is the flagship event of InfoSecIITR.  Categories will include Pwn, Rev, Web, Crypto, Forensics, Misc  Discord invite for the competition is https://discord.gg/chHtsSTQ2  Support",
+    "isVerified": true,
+    "updatedAt": "2026-12-05T23:45:19.312366Z"
+  },
+  {
     "id": "disc-t3-gemstone-challenge",
     "title": "T3 Gemstone Challenge",
     "organizer": "T3 Vakfı",
