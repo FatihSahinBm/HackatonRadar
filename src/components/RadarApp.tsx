@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Radar,
@@ -48,6 +48,81 @@ const CITIES = ["Hepsi", ...TR_CITIES];
 
 const ALL_SKILLS = Object.keys(SKILL_LABELS) as SkillTag[];
 const ALL_TYPES = Object.keys(EVENT_TYPE_LABELS) as EventType[];
+const PREFS_COOKIE_NAME = "hackaton_radar_prefs";
+const PREFS_MAX_AGE_SECONDS = 60 * 60 * 24 * 180; // 180 gün
+
+const DEFAULT_PROFILE: TeamProfile = {
+  teamSize: 3,
+  level: "university",
+  city: "Hepsi",
+  preferOnline: false,
+  skills: [],
+  eventTypes: [],
+  prioritizeCashPrize: false,
+};
+
+function sanitizeProfile(raw: unknown): TeamProfile | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const validLevels: Eligibility[] = ["all", "university", "high_school", "professionals"];
+  const teamSize =
+    typeof r.teamSize === "number" && r.teamSize >= 1 && r.teamSize <= 6
+      ? Math.round(r.teamSize)
+      : DEFAULT_PROFILE.teamSize;
+  const level =
+    typeof r.level === "string" && validLevels.includes(r.level as Eligibility)
+      ? (r.level as Eligibility)
+      : DEFAULT_PROFILE.level;
+  const city =
+    typeof r.city === "string" && CITIES.includes(r.city)
+      ? r.city
+      : DEFAULT_PROFILE.city;
+  const skills = Array.isArray(r.skills)
+    ? r.skills.filter((s): s is SkillTag => typeof s === "string" && ALL_SKILLS.includes(s as SkillTag))
+    : [];
+  const eventTypes = Array.isArray(r.eventTypes)
+    ? r.eventTypes.filter((t): t is EventType => typeof t === "string" && ALL_TYPES.includes(t as EventType))
+    : [];
+
+  return {
+    teamSize,
+    level,
+    city,
+    preferOnline: Boolean(r.preferOnline),
+    skills,
+    eventTypes,
+    prioritizeCashPrize: Boolean(r.prioritizeCashPrize),
+  };
+}
+
+function readSavedProfile(): TeamProfile | null {
+  try {
+    const match = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith(`${PREFS_COOKIE_NAME}=`));
+    if (match) {
+      const encoded = match.slice(PREFS_COOKIE_NAME.length + 1);
+      const parsed = sanitizeProfile(JSON.parse(decodeURIComponent(encoded)));
+      if (parsed) return parsed;
+    }
+    const ls = window.localStorage.getItem(PREFS_COOKIE_NAME);
+    if (ls) return sanitizeProfile(JSON.parse(ls));
+  } catch {
+    // Ignore malformed cookie/storage
+  }
+  return null;
+}
+
+function writeSavedProfile(profile: TeamProfile): void {
+  try {
+    const json = JSON.stringify(profile);
+    const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${PREFS_COOKIE_NAME}=${encodeURIComponent(json)}; Path=/; Max-Age=${PREFS_MAX_AGE_SECONDS}; SameSite=Lax${secureFlag}`;
+    window.localStorage.setItem(PREFS_COOKIE_NAME, json);
+  } catch {
+    // Ignore storage quota/privacy mode errors
+  }
+}
 
 export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
   const [events, setEvents] = useState<HackathonEvent[]>(initialEvents);
@@ -73,15 +148,21 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
       .catch(() => {});
   }, []);
 
-  const [profile, setProfile] = useState<TeamProfile>({
-    teamSize: 3,
-    level: "university",
-    city: "Hepsi",
-    preferOnline: false,
-    skills: [],
-    eventTypes: [],
-    prioritizeCashPrize: false,
-  });
+  const [profile, setProfile] = useState<TeamProfile>(DEFAULT_PROFILE);
+  const prefsHydratedRef = useRef(false);
+
+  useEffect(() => {
+    const saved = readSavedProfile();
+    if (saved) {
+      setProfile(saved);
+    }
+    prefsHydratedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    if (!prefsHydratedRef.current) return;
+    writeSavedProfile(profile);
+  }, [profile]);
 
   const toggleSkill = (skill: SkillTag) => {
     setProfile((prev) => ({
