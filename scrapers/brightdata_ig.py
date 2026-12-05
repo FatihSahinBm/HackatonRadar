@@ -372,6 +372,93 @@ def _fetch_via_serper_discovery(api_key: str) -> list[dict[str, Any]]:
     return collected
 
 
+TURKISH_RELEVANCE_REGEX = re.compile(
+    r"([ğüşöçıİĞÜŞÖÇ]|türkiye|üniversite|başvuru|kayıt|ödül|takım|"
+    r"topluluğu|kulübü|teknopark|istanbul|ankara|izmir|gaziantep|kocaeli|bursa|eskişehir)",
+    re.IGNORECASE,
+)
+
+ROTATING_HASHTAGS = [
+    "hackathontürkiye",
+    "ideathon",
+    "gamejam",
+    "datathon",
+    "siberctf",
+    "hackathon",
+]
+
+
+def _fetch_via_apify_hashtags(token: str) -> list[dict[str, Any]]:
+    """
+    Scan 2 rotating Turkish/competition hashtags per run via Apify Instagram Hashtag Scraper
+    so events posted by university clubs NOT yet in instagram_clubs.json are still discovered.
+    """
+    day_idx = dt.datetime.now(dt.timezone.utc).timetuple().tm_yday
+    tags = [
+        ROTATING_HASHTAGS[(day_idx * 2) % len(ROTATING_HASHTAGS)],
+        ROTATING_HASHTAGS[(day_idx * 2 + 1) % len(ROTATING_HASHTAGS)],
+    ]
+    print(f"[Apify Hashtag Radar] Etiketler taranıyor: {', '.join('#' + t for t in tags)}")
+    api_url = (
+        "https://api.apify.com/v2/acts/apify~instagram-hashtag-scraper/"
+        f"run-sync-get-dataset-items?token={token}"
+    )
+    collected: list[dict[str, Any]] = []
+    try:
+        with httpx.Client(timeout=180.0) as client:
+            res = client.post(
+                api_url,
+                json={
+                    "hashtags": tags,
+                    "resultsLimit": 10,
+                },
+            )
+            if res.status_code not in (200, 201):
+                print(f"[Apify Hashtag] HTTP {res.status_code}: {res.text[:200]}")
+                return []
+            items = res.json()
+            if not isinstance(items, list):
+                return []
+            tr_candidates = 0
+            for item in items:
+                caption = str(item.get("caption") or "")
+                if not TURKISH_RELEVANCE_REGEX.search(caption):
+                    continue
+                if not passes_regex_pre_filter(caption):
+                    continue
+                tr_candidates += 1
+                handle = str(item.get("ownerUsername") or "instagram").lower().lstrip("@")
+                post_url = str(item.get("url") or f"https://instagram.com/{handle}")
+                image_url = item.get("displayUrl")
+                extra_imgs: list[str] = []
+                child_posts = item.get("childPosts")
+                if isinstance(child_posts, list):
+                    for cp in child_posts[:2]:
+                        if isinstance(cp, dict) and cp.get("displayUrl"):
+                            extra_imgs.append(str(cp["displayUrl"]))
+                ts_raw = str(item.get("timestamp") or "")[:10] or None
+                ev = _process_raw_ig_record(
+                    handle=handle,
+                    caption=caption,
+                    post_url=post_url,
+                    image_url=image_url,
+                    bio_url="",
+                    club_map={},
+                    source_platform="instagram_brightdata",
+                    published_at=ts_raw,
+                    extra_image_urls=extra_imgs,
+                )
+                if ev:
+                    collected.append(ev)
+            print(
+                f"[Apify Hashtag] {len(items)} gönderi -> {tr_candidates} TR adayı -> "
+                f"{len(collected)} gerçek yarışma eklendi."
+            )
+    except Exception as exc:
+        print(f"[Apify Hashtag] Hata: {exc}")
+    return collected
+
+
 def fetch_todays_clubs_via_brightdata() -> list[dict[str, Any]]:
     """
     Automatically picks the configured free Instagram provider:
@@ -388,6 +475,7 @@ def fetch_todays_clubs_via_brightdata() -> list[dict[str, Any]]:
 
     if apify_token:
         results.extend(_fetch_via_apify(apify_token, todays_clubs, posts_per_club))
+        results.extend(_fetch_via_apify_hashtags(apify_token))
     elif brightdata_token:
         results.extend(_fetch_via_brightdata(brightdata_token, todays_clubs, posts_per_club))
     else:
