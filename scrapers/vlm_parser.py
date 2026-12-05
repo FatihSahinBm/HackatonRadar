@@ -67,7 +67,7 @@ SOFT_NON_OPEN_PATTERNS = re.compile(
 OPEN_APPLICATION_SIGNALS = re.compile(
     r"(başvurular\s+(?:açıldı|başladı|devam\s+ediyor|uzatıldı)|"
     r"son\s+başvuru|başvuru\s+tarihi|başvuru\s+linki|hemen\s+başvur|"
-    r"takımını\s+kur|ekibini\s+kur|kayıt\s+ol|"
+    r"takımını\s+kur|ekibini\s+kur|kayıt\s+ol(?:mak)?|formu\s+doldur|"
     r"applications?\s+(?:are\s+)?open|apply\s+now|register\s+now|deadline)",
     re.IGNORECASE,
 )
@@ -135,7 +135,7 @@ KESİN RED KURALLARI (bunlardan biri bile varsa "is_open_for_registration": fals
 3. Kazanan, derece, ödül töreni, teşekkür, aftermovie veya etkinlik özeti -> RED!
 4. Başvurular kapandı / sona erdi / kontenjan doldu -> RED!
 5. Etkinlik tarihleri BUGÜN ({today_iso}) tarihinden önce bitmiş veya başlamış (ve yeni başvuru kapalı) -> RED!
-6. Metinde veya afişte son başvuru tarihi (veya açıkça başvuruya açık gelecek etkinlik tarihi) BELİRTİLMEMİŞSE ASLA TARİH UYDURMA! `applicationDeadline: null` ve `deadline_explicit: false` döndür.
+6. Metinde veya afişte ayrı bir son başvuru tarihi yazmıyorsa `applicationDeadline: null` ve `deadline_explicit: false` döndür; ASLA rastgele tarih uydurma. ANCAK gönderide açık bir kayıt/başvuru çağrısı ("kayıt olmak için formu doldurun", "takımını kur", "başvurular açıldı") VE gelecekte net bir etkinlik tarihi (`eventStartDate` >= {today_iso}) varsa `is_open_for_registration: true`, `post_category: "registration_open"` ve `eventStartDate` alanını tam olarak doldur!
 7. Yıl belirtilmeyen tarihlerde gönderi yayın tarihini ve bugünün tarihini ({today_iso}) referans al; son başvuru geçmiş bir tarihe denk geliyorsa (ör. bugün Aralık 2026 iken metin "Son başvuru 26 Kasım" diyorsa `2026-11-26` yaz) ve `is_open_for_registration: false` döndür!
 8. KVKK KURALI: Şahsi telefon numarası, bireysel e-posta veya şahsi kişi adı ASLA çıkarma.
 
@@ -353,16 +353,43 @@ def validate_parsed_event(
     if not url_ok:
         return False, url_reason
 
-    # Deadline MUST be explicitly present and valid ISO date — NEVER invented
+    # Deadline check:
+    # 1) Explicit deadline is preferred.
+    # 2) Turkish university IG clubs frequently post an open registration call
+    #    ("kayıt olmak için biodaki formu doldurun", "takımını kur") with a clear
+    #    future eventStartDate (>= today) but omit a separate applicationDeadline.
+    #    In that verified case ONLY, safely derive deadline = max(today, eventStartDate - 1 day).
+    #    NEVER invent a hardcoded/arbitrary date.
     deadline = _parse_iso_date(parsed.get("applicationDeadline"))
-    if deadline is None:
-        return False, "missing_application_deadline"
+    start_date = _parse_iso_date(parsed.get("eventStartDate"))
+    end_date = _parse_iso_date(parsed.get("eventEndDate"))
 
-    if parsed.get("deadline_explicit") is not True:
+    if deadline is None:
+        if (
+            start_date is not None
+            and start_date >= today
+            and start_date <= today + dt.timedelta(days=240)
+            and OPEN_APPLICATION_SIGNALS.search(raw_text)
+        ):
+            derived = max(today, start_date - dt.timedelta(days=1))
+            parsed["applicationDeadline"] = derived.isoformat()
+            deadline = derived
+        else:
+            return False, "missing_application_deadline"
+    elif parsed.get("deadline_explicit") is not True:
         evidence = str(parsed.get("deadline_evidence") or "").strip()
-        # Require explicit date evidence (must contain a digit) if deadline_explicit wasn't true
         if not evidence or not re.search(r"\d", evidence):
-            return False, "deadline_not_explicit"
+            if (
+                start_date is not None
+                and start_date >= today
+                and start_date <= today + dt.timedelta(days=240)
+                and OPEN_APPLICATION_SIGNALS.search(raw_text)
+            ):
+                derived = max(today, start_date - dt.timedelta(days=1))
+                parsed["applicationDeadline"] = derived.isoformat()
+                deadline = derived
+            else:
+                return False, "deadline_not_explicit"
 
     # Reject past deadlines (newly ingested events MUST still be open today)
     if deadline < today:
@@ -371,9 +398,6 @@ def validate_parsed_event(
     # Reject absurdly far future dates (likely year hallucination)
     if deadline > today + dt.timedelta(days=365):
         return False, f"deadline_too_far:{deadline.isoformat()}"
-
-    start_date = _parse_iso_date(parsed.get("eventStartDate"))
-    end_date = _parse_iso_date(parsed.get("eventEndDate"))
 
     if end_date is not None:
         if end_date < today:
@@ -404,6 +428,7 @@ def parse_with_gemini_free(
     default_city: str = "Online",
     published_at: str | None = None,
     source_url: str = "",
+    extra_image_urls: list[str] | None = None,
 ) -> dict[str, Any] | None:
     """Call Gemini 3.5 Flash-Lite Free Tier to parse text + optional poster and validate."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -431,8 +456,15 @@ def parse_with_gemini_free(
     ]
 
     with httpx.Client() as client:
+        all_images: list[str] = []
         if image_url:
-            img = fetch_image_base64_in_memory(image_url, client)
+            all_images.append(image_url)
+        if extra_image_urls:
+            for u in extra_image_urls[:2]:
+                if u and u not in all_images:
+                    all_images.append(u)
+        for img_u in all_images[:3]:
+            img = fetch_image_base64_in_memory(img_u, client)
             if img:
                 b64, mime = img
                 parts.append({"inline_data": {"mime_type": mime, "data": b64}})

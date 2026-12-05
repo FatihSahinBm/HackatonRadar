@@ -93,6 +93,7 @@ def _process_raw_ig_record(
     club_map: dict[str, dict[str, Any]],
     source_platform: str,
     published_at: str | None = None,
+    extra_image_urls: list[str] | None = None,
 ) -> dict[str, Any] | None:
     if not passes_regex_pre_filter(caption):
         return None
@@ -110,6 +111,7 @@ def _process_raw_ig_record(
         default_city=default_city,
         published_at=published_at,
         source_url=post_url,
+        extra_image_urls=extra_image_urls,
     )
     if not parsed:
         return None
@@ -157,13 +159,16 @@ def _process_raw_ig_record(
 def _fetch_via_apify(token: str, todays_clubs: list[dict[str, Any]], posts_per_club: int) -> list[dict[str, Any]]:
     """
     Uses Apify Free Tier ($5/mo credit, Gmail/GitHub login supported, no card).
-    Calls apify~instagram-scraper synchronously and returns dataset items.
-    Limits to 2 posts per club -> ~24 clubs x 2 posts x 30 days ≈ 1,440 items/mo (< $4/mo).
+    Uses onlyPostsNewerThan='14 days' with resultsLimit=6 so:
+    - Pinned 2015/2023 posts NEVER consume quota or hide fresh announcements
+    - Inactive clubs consume 0 dataset items
+    - Active clubs' recent announcements (even if followed by 2-3 sponsor/story posts) are captured
+    - Carousel childPosts (slide 2/3) are also passed to Gemini Vision for dates/prizes.
     """
-    limit_per_club = min(posts_per_club, 2)
+    limit_per_club = max(posts_per_club, 6)
     print(
-        f"[Apify Free] {len(todays_clubs)} kulüp x {limit_per_club} gönderi "
-        f"taranıyor (~{len(todays_clubs) * limit_per_club} kayıt)..."
+        f"[Apify Free] {len(todays_clubs)} kulüp taranıyor "
+        f"(son 14 gün, kulüp başı maks {limit_per_club} yeni gönderi)..."
     )
     direct_urls = [f"https://www.instagram.com/{c['handle']}/" for c in todays_clubs]
     api_url = (
@@ -174,13 +179,14 @@ def _fetch_via_apify(token: str, todays_clubs: list[dict[str, Any]], posts_per_c
     collected: list[dict[str, Any]] = []
 
     try:
-        with httpx.Client(timeout=180.0) as client:
+        with httpx.Client(timeout=210.0) as client:
             res = client.post(
                 api_url,
                 json={
                     "directUrls": direct_urls,
                     "resultsType": "posts",
                     "resultsLimit": limit_per_club,
+                    "onlyPostsNewerThan": "14 days",
                 },
             )
             if res.status_code not in (200, 201):
@@ -195,6 +201,12 @@ def _fetch_via_apify(token: str, todays_clubs: list[dict[str, Any]], posts_per_c
                 caption = str(item.get("caption") or "")
                 post_url = str(item.get("url") or f"https://instagram.com/{handle}")
                 image_url = item.get("displayUrl")
+                extra_imgs: list[str] = []
+                child_posts = item.get("childPosts")
+                if isinstance(child_posts, list):
+                    for cp in child_posts[:2]:
+                        if isinstance(cp, dict) and cp.get("displayUrl"):
+                            extra_imgs.append(str(cp["displayUrl"]))
                 ts_raw = str(item.get("timestamp") or "")[:10] or None
                 if passes_regex_pre_filter(caption):
                     passed_filter += 1
@@ -207,6 +219,7 @@ def _fetch_via_apify(token: str, todays_clubs: list[dict[str, Any]], posts_per_c
                     club_map=club_map,
                     source_platform="instagram_brightdata",
                     published_at=ts_raw,
+                    extra_image_urls=extra_imgs,
                 )
                 if ev:
                     collected.append(ev)

@@ -26,7 +26,8 @@
     { "handle": "hacettepeai", "city": "Ankara", "university": "Hacettepe", "group": 0 },
     { "handle": "gdgoncampushacettepe", "city": "Ankara", "university": "Hacettepe", "group": 0 },
     { "handle": "hkuceng", "city": "Gaziantep", "university": "HKÜ", "group": 0 },
-    { "handle": "hkuyazilim", "city": "Gaziantep", "university": "HKÜ", "group": 0 },
+    { "handle": "hkuyazilimtoplulugu", "city": "Gaziantep", "university": "HKÜ", "group": 0 },
+    { "handle": "hkudijitaloyuntasarimtoplulugu", "city": "Gaziantep", "university": "HKÜ", "group": 0 },
     { "handle": "hkuyapayzeka", "city": "Gaziantep", "university": "HKÜ", "group": 0 },
     { "handle": "gaunieee", "city": "Gaziantep", "university": "GAÜN", "group": 0 },
 

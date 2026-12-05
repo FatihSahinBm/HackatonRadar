@@ -113,6 +113,36 @@
     "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
+    "id": "ig-hkuyazilimtoplulugu-ctf-5-doomsday",
+    "title": "CTF 5 Doomsday",
+    "organizer": "HKÜ Yazılım Topluluğu",
+    "type": "ctf",
+    "format": "in_person",
+    "city": "Gaziantep",
+    "applicationDeadline": "2026-12-10",
+    "eventStartDate": "2026-12-11",
+    "eventEndDate": "2026-12-12",
+    "minTeamSize": 1,
+    "maxTeamSize": 4,
+    "eligibility": "all",
+    "skills": [
+      "cyber_ctf"
+    ],
+    "prizeSummary": "İlk 3 takım için para ödülü, özel plaket, sürpriz hediyeler ve tüm katılımcılara 3D baskı hediye",
+    "prizeTypes": [
+      "cash",
+      "hardware",
+      "certificate"
+    ],
+    "applyUrl": "https://www.instagram.com/p/Dgkc84kIhEj/",
+    "sourcePlatform": "instagram_brightdata",
+    "sourceHandle": "@hkuyazilimtoplulugu",
+    "sourceUrl": "https://www.instagram.com/p/Dgkc84kIhEj/",
+    "description": "HKÜ Yazılım Topluluğu tarafından Hasan Kalyoncu Üniversitesi'nde 5.'si düzenlenen yüz yüze siber güvenlik CTF yarışması. Kayıt formu @hkuyazilimtoplulugu biyografisinde yer almaktadır.",
+    "isVerified": true,
+    "updatedAt": "2026-12-05T23:31:00Z"
+  },
+  {
     "id": "ctftime-3367",
     "title": "niteCTF 2026",
     "organizer": "Cryptonite",
