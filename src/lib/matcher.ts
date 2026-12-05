@@ -196,3 +196,10 @@ export function matchEventToTeam(
     daysLeft,
   };
 }
+
+export function formatDateTR(isoDate?: string): string {
+  if (!isoDate) return "";
+  const match = isoDate.slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return isoDate;
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}

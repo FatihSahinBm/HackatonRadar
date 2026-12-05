@@ -16,6 +16,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { EventSubmission } from "@/types/event";
+import { formatDateTR } from "@/lib/matcher";
 
 interface AdminUser {
   email: string;
@@ -351,7 +352,7 @@ export default function AdminModerationPage() {
                           </h3>
                           <p className="text-xs text-zinc-400">
                             {sub.event.organizer} • {sub.event.city} • Son
-                            Başvuru: {sub.event.applicationDeadline}
+                            Başvuru: {formatDateTR(sub.event.applicationDeadline)}
                             {sub.organizerEmail
                               ? ` • E-posta: ${sub.organizerEmail}`
                               : ""}

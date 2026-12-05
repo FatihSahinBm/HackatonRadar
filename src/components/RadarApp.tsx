@@ -33,6 +33,7 @@ import {
   EVENT_TYPE_LABELS,
   SKILL_LABELS,
   SOURCE_LABELS,
+  formatDateTR,
   matchEventToTeam,
 } from "@/lib/matcher";
 import { TR_CITIES } from "@/lib/cities";
@@ -453,7 +454,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                     >
                       <Clock className="w-3.5 h-3.5" />
                       {daysLeft === null
-                        ? event.applicationDeadline
+                        ? formatDateTR(event.applicationDeadline)
                         : daysLeft > 0
                         ? `Son ${daysLeft} gün`
                         : daysLeft === 0
@@ -498,7 +499,7 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                      <span>Son Başvuru: {event.applicationDeadline}</span>
+                      <span>Son Başvuru: {formatDateTR(event.applicationDeadline)}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
