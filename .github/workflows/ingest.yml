@@ -1,13 +1,27 @@
-name: Free Daily Hackathon Radar Ingestion ($0)
+name: HackatonRadar Deep Ingestion ($0/mo)
 
 on:
   schedule:
-    # Her gün Türkiye saatiyle 09:00'da çalışır (66 IG kulübünü 3 günde 1 rotasyonla tarar)
-    - cron: "0 6 * * *"
+    # Günde 2 kez: TSİ 09:00 (06:00 UTC) ve TSİ 21:00 (18:00 UTC)
+    - cron: "0 6,18 * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Pipeline modu (fast | deep | discovery)"
+        required: false
+        default: "deep"
+        type: choice
+        options:
+          - deep
+          - fast
+          - discovery
 
 permissions:
   contents: write
+
+concurrency:
+  group: hackaton-radar-data-write
+  cancel-in-progress: false
 
 jobs:
   ingest:
@@ -20,25 +34,33 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "scrapers/requirements.txt"
 
       - name: Install scraper dependencies
         run: pip install -r scrapers/requirements.txt
 
-      - name: Run $0 ingestion pipeline (Bright Data Free + CTFtime + GDG + Telegram)
+      - name: Run $0 ingestion pipeline
         env:
+          PYTHONUNBUFFERED: "1"
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          BRIGHTDATA_API_TOKEN: ${{ secrets.BRIGHTDATA_API_TOKEN }}
+          BRIGHTDATA_IG_DATASET_ID: ${{ secrets.BRIGHTDATA_IG_DATASET_ID }}
+          BRIGHTDATA_IG_PROFILE_DATASET_ID: ${{ secrets.BRIGHTDATA_IG_PROFILE_DATASET_ID }}
+          JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
           EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
-          BRIGHTDATA_API_TOKEN: ${{ secrets.BRIGHTDATA_API_TOKEN }}
-          BRIGHTDATA_IG_DATASET_ID: ${{ secrets.BRIGHTDATA_IG_DATASET_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scrapers/run_pipeline.py
+        run: python scrapers/run_pipeline.py --mode "${{ inputs.mode || 'deep' }}"
 
-      - name: Commit updated events.json if changed
+      - name: Commit updated radar data if changed
         run: |
           git config user.name "HackRadar Bot"
           git config user.email "bot@hackradar.local"
-          git add src/data/events.json
-          git diff --staged --quiet || git commit -m "chore(data): update hackathon radar events [skip ci]"
-          git push
+          git add src/data/events.json src/data/bio_snapshots.json src/data/scraper_state.json src/data/instagram_clubs.json src/data/gdg_chapters.json src/data/discovered_clubs_queue.json src/data/unides_leads.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(data): update hackathon radar (${{ inputs.mode || 'deep' }}) [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi

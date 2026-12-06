@@ -1,0 +1,49 @@
+name: HackatonRadar Fast Sensor (Hourly Zero-IG)
+
+on:
+  schedule:
+    # Saatlik hızlı tarama (cron-job.org üzerinden workflow_dispatch ile de gecikmesiz tetiklenebilir)
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hackaton-radar-data-write
+  cancel-in-progress: false
+
+jobs:
+  fast-radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "scrapers/requirements.txt"
+
+      - name: Install scraper dependencies
+        run: pip install -r scrapers/requirements.txt
+
+      - name: Run fast zero-Instagram sensors (Telegram + Link-in-Bio + Luma + Devpost + CTFtime + GDG)
+        env:
+          PYTHONUNBUFFERED: "1"
+          JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scrapers/run_pipeline.py --mode fast
+
+      - name: Commit updated radar data if changed
+        run: |
+          git config user.name "HackRadar Bot"
+          git config user.email "bot@hackradar.local"
+          git add src/data/events.json src/data/bio_snapshots.json src/data/scraper_state.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(data): fast radar update [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi

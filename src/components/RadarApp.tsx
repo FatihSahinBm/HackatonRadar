@@ -299,9 +299,9 @@ export function RadarApp({ initialEvents, trackedClubsCount }: Props) {
                 Ekibini tanımla, sana en uygun yarışmaları anında bul.
               </h1>
               <p className="text-sm sm:text-base text-zinc-400 mt-1.5 max-w-2xl">
-                Türkiye&apos;deki {trackedClubsCount} üniversite kulübü (Bright Data Free Tier 3 günlük
-                rotasyon), GDG Türkiye, CTFtime, Itch.io, Coderspace, Techcareer ve
-                Telegram duyurularından tek merkezde eşleştirme.
+                Türkiye&apos;deki {trackedClubsCount} üniversite kulübü (Link-in-Bio + Instagram
+                Delta Radar), 57 GDG Türkiye şubesi, Luma, Devpost, CTFtime, Itch.io,
+                MLH, TEKNOFEST ve açık Telegram kanallarından saatlik doğrulamalı eşleştirme.
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">

@@ -1,11 +1,21 @@
 """
-Master $0/month Ingestion Pipeline Orchestrator.
-Runs all free collectors (Bright Data IG 3-day rotation, CTFtime, GDG TR, Telegram),
-deduplicates events by normalized URL/title, and updates src/data/events.json.
+Master $0/month Tiered Ingestion Pipeline Orchestrator.
+
+Modes (--mode):
+  fast      : Hourly zero-Instagram sensors (<60s):
+              Telegram (t.me/s/), A-tier Link-in-Bio diff, Luma API, Devpost API,
+              CTFtime API, GDG Türkiye Bevy API.
+  deep      : Twice-daily full radar (default):
+              All fast sensors + B-tier Link-in-Bio + Itch.io + MLH 2027 + TEKNOFEST +
+              Google News RSS + Bright Data Delta-Gated / Apify IG + Tavily + Exa +
+              FormProbe live lifecycle re-check of currently listed events.
+  discovery : Weekly club & chapter scaling (Phase 3):
+              GDG Bevy full TR sync, SKS/Linktree search, ÜNİDES PDFs, IG @mention promotion.
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import os
@@ -31,12 +41,20 @@ def load_local_env() -> None:
 
 load_local_env()
 
+from bio_watcher import watch_clubs_link_in_bio
 from brightdata_ig import fetch_todays_clubs_via_brightdata
+from club_discovery import run_weekly_discovery
+from form_probe import verify_live_events_with_form_probe
 from free_sources import (
     fetch_ctftime_events,
+    fetch_devpost_online_events,
     fetch_gdg_tr_events,
+    fetch_google_news_rss,
     fetch_itchio_jams,
+    fetch_luma_tr_events,
+    fetch_mlh_events,
     fetch_public_telegram_channels,
+    fetch_teknofest_events,
 )
 from multi_search import fetch_via_exa, fetch_via_tavily
 from vlm_parser import HARD_NON_OPEN_PATTERNS, is_valid_event_url
@@ -152,25 +170,67 @@ def merge_and_deduplicate(
     return sorted(by_id.values(), key=lambda x: str(x.get("applicationDeadline") or "9999-12-31"))
 
 
-def main() -> None:
-    existing = json.loads(EVENTS_FILE.read_text(encoding="utf-8")) if EVENTS_FILE.exists() else []
+def run_fast_mode() -> list[dict[str, Any]]:
+    """Hourly zero-Instagram high-speed sensors."""
     incoming: list[dict[str, Any]] = []
-
-    print("[Pipeline] Ücretsiz veri toplama başlatılıyor...")
+    print("[Pipeline:FAST] Hızlı $0 sensörler başlatılıyor (Telegram + Link-in-Bio + Luma + Devpost + CTFtime + GDG)...")
+    incoming.extend(fetch_public_telegram_channels())
+    incoming.extend(watch_clubs_link_in_bio(tier_filter="A", max_clubs=30, max_duration_sec=40.0))
+    incoming.extend(fetch_luma_tr_events())
+    incoming.extend(fetch_devpost_online_events(limit=8))
     incoming.extend(fetch_ctftime_events(limit=8))
     incoming.extend(fetch_gdg_tr_events())
-    incoming.extend(fetch_itchio_jams(limit=8))
+    return incoming
+
+
+def run_deep_mode() -> list[dict[str, Any]]:
+    """Twice-daily deep radar (fast sensors + full web/RSS/Instagram Delta-Gating)."""
+    incoming: list[dict[str, Any]] = []
+    print("[Pipeline:DEEP] Tam kapsamlı $0 veri toplama başlatılıyor...")
     incoming.extend(fetch_public_telegram_channels())
+    incoming.extend(watch_clubs_link_in_bio(tier_filter=None, max_clubs=65))
+    incoming.extend(fetch_luma_tr_events())
+    incoming.extend(fetch_devpost_online_events(limit=8))
+    incoming.extend(fetch_ctftime_events(limit=8))
+    incoming.extend(fetch_gdg_tr_events())
+    incoming.extend(fetch_itchio_jams(limit=10))
+    incoming.extend(fetch_mlh_events(limit=8))
+    incoming.extend(fetch_teknofest_events(limit=8))
+    incoming.extend(fetch_google_news_rss(limit=8))
     incoming.extend(fetch_todays_clubs_via_brightdata())
     incoming.extend(fetch_via_tavily())
     incoming.extend(fetch_via_exa())
+    return incoming
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="HackatonRadar $0/month tiered ingestion pipeline")
+    parser.add_argument(
+        "--mode",
+        choices=("fast", "deep", "discovery"),
+        default="deep",
+        help="fast (saatlik), deep (günlük tam tarama), discovery (haftalık kulüp keşfi)",
+    )
+    args = parser.parse_args()
+
+    if args.mode == "discovery":
+        run_weekly_discovery()
+        return
+
+    existing = json.loads(EVENTS_FILE.read_text(encoding="utf-8")) if EVENTS_FILE.exists() else []
+
+    if args.mode == "fast":
+        incoming = run_fast_mode()
+    else:
+        existing = verify_live_events_with_form_probe(existing)
+        incoming = run_deep_mode()
 
     merged = merge_and_deduplicate(existing, incoming)
     EVENTS_FILE.write_text(
         json.dumps(merged, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"[Pipeline] Güncellendi -> {EVENTS_FILE}")
+    print(f"[Pipeline:{args.mode.upper()}] Güncellendi -> {EVENTS_FILE}")
 
 
 if __name__ == "__main__":

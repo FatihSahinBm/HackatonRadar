@@ -113,6 +113,121 @@
     "updatedAt": "2026-12-04T22:55:00Z"
   },
   {
+    "id": "devpost-32133",
+    "title": "Creators AI Winter Challenge",
+    "organizer": "Creators AI",
+    "type": "hackathon",
+    "format": "online",
+    "city": "Online",
+    "applicationDeadline": "2026-12-06",
+    "eventStartDate": "2026-11-19",
+    "eventEndDate": "2026-12-06",
+    "minTeamSize": 1,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "ai_ml",
+      "web3_fintech"
+    ],
+    "prizeSummary": "Global Online Hackathon • 229 Katılımcı",
+    "prizeTypes": [
+      "certificate"
+    ],
+    "applyUrl": "https://creators-ai-winter-challenge.devpost.com/",
+    "sourcePlatform": "devpost",
+    "sourceHandle": "Creators AI",
+    "sourceUrl": "https://creators-ai-winter-challenge.devpost.com/",
+    "description": "Creators AI tarafından Devpost'ta düzenlenen global online yarışma. Temalar: Enterprise, Fintech, Productivity.",
+    "isVerified": true,
+    "updatedAt": "2026-12-06T11:29:51.726240Z"
+  },
+  {
+    "id": "devpost-32009",
+    "title": "AI for Medicine: A Global Student Hackathon on the Future of Care",
+    "organizer": "Open Health AI Collective",
+    "type": "hackathon",
+    "format": "online",
+    "city": "Online",
+    "applicationDeadline": "2026-12-06",
+    "eventStartDate": "2026-11-04",
+    "eventEndDate": "2026-12-06",
+    "minTeamSize": 1,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "ai_ml"
+    ],
+    "prizeSummary": "Global Online Hackathon • 567 Katılımcı",
+    "prizeTypes": [
+      "certificate"
+    ],
+    "applyUrl": "https://ai-for-medicine.devpost.com/",
+    "sourcePlatform": "devpost",
+    "sourceHandle": "Open Health AI Collective",
+    "sourceUrl": "https://ai-for-medicine.devpost.com/",
+    "description": "Open Health AI Collective tarafından Devpost'ta düzenlenen global online yarışma. Temalar: Beginner Friendly, Health, Machine Learning/AI.",
+    "isVerified": true,
+    "updatedAt": "2026-12-06T11:29:51.726240Z"
+  },
+  {
+    "id": "devpost-31973",
+    "title": "Deck the Pixels",
+    "organizer": "Google",
+    "type": "hackathon",
+    "format": "online",
+    "city": "Online",
+    "applicationDeadline": "2026-12-07",
+    "eventStartDate": "2026-11-10",
+    "eventEndDate": "2026-12-07",
+    "minTeamSize": 1,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "ai_ml"
+    ],
+    "prizeSummary": "$ 25,000 Ödül • 3596 Katılımcı",
+    "prizeTypes": [
+      "cash",
+      "certificate"
+    ],
+    "applyUrl": "https://deckthepixels.devpost.com/",
+    "sourcePlatform": "devpost",
+    "sourceHandle": "Google",
+    "sourceUrl": "https://deckthepixels.devpost.com/",
+    "description": "Google tarafından Devpost'ta düzenlenen global online yarışma. Temalar: Design, Machine Learning/AI, Low/No Code.",
+    "isVerified": true,
+    "updatedAt": "2026-12-06T11:29:51.727237Z"
+  },
+  {
+    "id": "devpost-32079",
+    "title": "Learn AR with SPECS",
+    "organizer": "Devpost",
+    "type": "hackathon",
+    "format": "online",
+    "city": "Online",
+    "applicationDeadline": "2026-12-07",
+    "eventStartDate": "2026-11-10",
+    "eventEndDate": "2026-12-07",
+    "minTeamSize": 1,
+    "maxTeamSize": 5,
+    "eligibility": "all",
+    "skills": [
+      "ai_ml"
+    ],
+    "prizeSummary": "$ 2,500 Ödül • 871 Katılımcı",
+    "prizeTypes": [
+      "cash",
+      "certificate"
+    ],
+    "applyUrl": "https://learn-specs.devpost.com/",
+    "sourcePlatform": "devpost",
+    "sourceHandle": "Devpost",
+    "sourceUrl": "https://learn-specs.devpost.com/",
+    "description": "Devpost tarafından Devpost'ta düzenlenen global online yarışma. Temalar: AR/VR, Design, Machine Learning/AI.",
+    "isVerified": true,
+    "updatedAt": "2026-12-06T11:29:51.727237Z"
+  },
+  {
     "id": "ig-hkuyazilimtoplulugu-ctf-5-doomsday",
     "title": "CTF 5 Doomsday",
     "organizer": "HKÜ Yazılım Topluluğu",

@@ -1,0 +1,348 @@
+{
+  "updatedAt": "2026-12-06T11:26:42.143942Z",
+  "count": 57,
+  "chapters": [
+    {
+      "id": 1357,
+      "slug": "",
+      "city": "Adana",
+      "name": "GDG Adana"
+    },
+    {
+      "id": 622,
+      "slug": "gdg-ankara",
+      "city": "Ankara",
+      "name": "GDG Ankara"
+    },
+    {
+      "id": 755,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG Ankara"
+    },
+    {
+      "id": 407,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG Cloud Ankara"
+    },
+    {
+      "id": 3502,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus Bilkent University - Ankara, Türkiye"
+    },
+    {
+      "id": 2674,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus Middle East Technical University - Ankara, Türkiye"
+    },
+    {
+      "id": 2754,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus OSTİM Teknik University - Ankara, Türkiye"
+    },
+    {
+      "id": 2716,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus TED University - Ankara, Türkiye"
+    },
+    {
+      "id": 2685,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus TOBB University of Economics & Technology - Ankara, Türkiye"
+    },
+    {
+      "id": 2780,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus Turkish Aeronautical Association University - Ankara, Türkiye"
+    },
+    {
+      "id": 2686,
+      "slug": "",
+      "city": "Ankara",
+      "name": "GDG on Campus Çankaya University - Ankara, Türkiye"
+    },
+    {
+      "id": 460,
+      "slug": "",
+      "city": "Antalya",
+      "name": "GDG Antalya"
+    },
+    {
+      "id": 2743,
+      "slug": "",
+      "city": "Bolu",
+      "name": "GDG on Campus Bolu Abant Izzet Baysal University - Bolu, Türkiye"
+    },
+    {
+      "id": 237,
+      "slug": "",
+      "city": "Bursa",
+      "name": "GDG Bursa"
+    },
+    {
+      "id": 2680,
+      "slug": "",
+      "city": "Bursa",
+      "name": "GDG on Campus Bursa Technical University - Bursa, Türkiye"
+    },
+    {
+      "id": 3511,
+      "slug": "",
+      "city": "Bursa",
+      "name": "GDG on Campus Bursa Uludag University - Bursa, Türkiye"
+    },
+    {
+      "id": 127,
+      "slug": "",
+      "city": "Denizli",
+      "name": "GDG Denizli"
+    },
+    {
+      "id": 3395,
+      "slug": "",
+      "city": "Denizli",
+      "name": "GDG on Campus Pamukkale University - Denizli, Turkey"
+    },
+    {
+      "id": 39,
+      "slug": "",
+      "city": "Elazığ",
+      "name": "GDG Elazığ"
+    },
+    {
+      "id": 2777,
+      "slug": "",
+      "city": "Erzurum",
+      "name": "GDG on Campus Atatürk University - Erzurum, Türkiye"
+    },
+    {
+      "id": 806,
+      "slug": "",
+      "city": "Eskişehir",
+      "name": "GDG Eskişehir"
+    },
+    {
+      "id": 1344,
+      "slug": "gdg-gaziantep",
+      "city": "Gaziantep",
+      "name": "GDG Gaziantep"
+    },
+    {
+      "id": 2774,
+      "slug": "",
+      "city": "Isparta",
+      "name": "GDG on Campus Süleyman Demirel University - Isparta, Türkiye"
+    },
+    {
+      "id": 2750,
+      "slug": "",
+      "city": "Kayseri",
+      "name": "GDG on Campus Kayseri University - Kayseri, Türkiye"
+    },
+    {
+      "id": 2713,
+      "slug": "",
+      "city": "Kocaeli",
+      "name": "GDG on Campus Gebze Technical University - Kocaeli, Türkiye"
+    },
+    {
+      "id": 3035,
+      "slug": "",
+      "city": "Konya",
+      "name": "GDG Cloud Konya"
+    },
+    {
+      "id": 2779,
+      "slug": "",
+      "city": "Konya",
+      "name": "GDG on Campus Selçuk University - Konya, Türkiye"
+    },
+    {
+      "id": 3497,
+      "slug": "",
+      "city": "Sakarya",
+      "name": "GDG on Campus Sakarya Üniversitesi - Sakarya, Türkiye"
+    },
+    {
+      "id": 2776,
+      "slug": "",
+      "city": "Samsun",
+      "name": "GDG on Campus Samsun University - Samsun, Türkiye"
+    },
+    {
+      "id": 2677,
+      "slug": "",
+      "city": "Tekirdağ",
+      "name": "GDG on Campus Tekirdağ Namık Kemal University - Tekirdağ, Türkiye"
+    },
+    {
+      "id": 1120,
+      "slug": "",
+      "city": "Çanakkale",
+      "name": "GDG Çanakkale"
+    },
+    {
+      "id": 1274,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG Afyon"
+    },
+    {
+      "id": 360,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG Cloud Istanbul"
+    },
+    {
+      "id": 280,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG Edirne"
+    },
+    {
+      "id": 2715,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Aydın Adnan Menderes University - Aydin, Türkiye"
+    },
+    {
+      "id": 2690,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Biruni University - Istanbul, Türkiye"
+    },
+    {
+      "id": 2744,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Doğuş University - Istanbul, Türkiye"
+    },
+    {
+      "id": 2676,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Düzce University - Düzce, Türkiye"
+    },
+    {
+      "id": 2696,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Galatasaray University - Istanbul, Türkiye"
+    },
+    {
+      "id": 2746,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Haliç University - Istanbul, Türkiye"
+    },
+    {
+      "id": 2767,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Istanbul Okan University - Istanbul, Türkiye"
+    },
+    {
+      "id": 3375,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Istanbul University - Istanbul, Turkey"
+    },
+    {
+      "id": 2766,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Istanbul University Cerrahpaşa - Istanbul, Türkiye"
+    },
+    {
+      "id": 2770,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Istinye University - Istanbul, Türkiye"
+    },
+    {
+      "id": 2749,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Kastamonu University - Kastamonu, Türkiye"
+    },
+    {
+      "id": 2683,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Marmara University - İstanbul, Türkiye"
+    },
+    {
+      "id": 2769,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Trakya University - Edirne, Türkiye"
+    },
+    {
+      "id": 2771,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Yıldız Teknik University - Istanbul, Türkiye"
+    },
+    {
+      "id": 2759,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Zonguldak Bülent Ecevit University - Zonguldak, Türkiye"
+    },
+    {
+      "id": 2673,
+      "slug": "",
+      "city": "İstanbul",
+      "name": "GDG on Campus Üsküdar University - Istanbul, Türkiye"
+    },
+    {
+      "id": 620,
+      "slug": "gdg-istanbul",
+      "city": "İstanbul",
+      "name": "GDG İstanbul"
+    },
+    {
+      "id": 186,
+      "slug": "",
+      "city": "İzmir",
+      "name": "GDG Cloud Izmir"
+    },
+    {
+      "id": 2675,
+      "slug": "",
+      "city": "İzmir",
+      "name": "GDG on Campus Dokuz Eylül University - Izmir, Türkiye"
+    },
+    {
+      "id": 2671,
+      "slug": "",
+      "city": "İzmir",
+      "name": "GDG on Campus Izmir Institute of Technology - Izmir, Türkiye"
+    },
+    {
+      "id": 2832,
+      "slug": "",
+      "city": "İzmir",
+      "name": "GDG on Campus Izmir Katip Çelebi University - Izmir,  Turkey"
+    },
+    {
+      "id": 2758,
+      "slug": "",
+      "city": "İzmir",
+      "name": "GDG on Campus Yaşar University - İzmir, Türkiye"
+    },
+    {
+      "id": 621,
+      "slug": "gdg-izmir",
+      "city": "İzmir",
+      "name": "GDG İzmir"
+    }
+  ]
+}
