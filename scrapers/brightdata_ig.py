@@ -18,6 +18,7 @@ import datetime as dt
 import json
 import os
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -232,88 +233,204 @@ def _process_raw_ig_record(
     }
 
 
-def _fetch_brightdata_profile_deltas(
+def _trigger_brightdata_snapshot(
+    client: httpx.Client,
     token: str,
-    cfg: dict[str, Any],
+    dataset_id: str,
+    payload: list[dict[str, Any]],
+    max_wait_sec: int = 180,
 ) -> list[dict[str, Any]] | None:
     """
-    Phase 3 Delta-Gating via Bright Data Free Tier (5,000 profile records/month, no card).
-    - Scans A-tier clubs daily + B-tier clubs every 2 days (well within 166 records/day).
-    - Updates bioUrl & postsCount in instagram_clubs.json.
-    - Returns ONLY the clubs whose posts_count actually increased (delta > 0) so Apify
-      only fetches profiles that actually posted something new!
-    Returns None if Bright Data call fails so caller can fall back to standard Apify rotation.
+    Use Bright Data's Free-Tier-compatible async flow:
+    POST /datasets/v3/trigger -> poll /datasets/v3/progress/{id} -> GET /datasets/v3/snapshot/{id}?format=json.
+    (The sync /scrape endpoint returns HTTP 400 on Free Tier accounts, whereas /trigger works cleanly!)
+    """
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    trigger_url = (
+        f"https://api.brightdata.com/datasets/v3/trigger"
+        f"?dataset_id={dataset_id}&include_errors=false"
+    )
+    res = client.post(trigger_url, headers=headers, json=payload, timeout=45.0)
+    if res.status_code not in (200, 201, 202):
+        print(f"[BrightData Trigger] HTTP {res.status_code}: {res.text[:220]}")
+        return None
+
+    data = res.json()
+    snapshot_id = data.get("snapshot_id") if isinstance(data, dict) else None
+    if not snapshot_id:
+        return data if isinstance(data, list) else None
+
+    print(f"[BrightData] Snapshot oluşturuldu: {snapshot_id} ({len(payload)} profil) — bekleniyor...")
+    deadline_t = time.monotonic() + max_wait_sec
+    while time.monotonic() < deadline_t:
+        prog = client.get(
+            f"https://api.brightdata.com/datasets/v3/progress/{snapshot_id}",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=15.0,
+        )
+        if prog.status_code == 200:
+            status = str(prog.json().get("status") or "").lower()
+            if status == "ready":
+                break
+            if status in ("failed", "canceled", "cancelled"):
+                print(f"[BrightData] Snapshot başarısız: {prog.text[:200]}")
+                return None
+        time.sleep(4)
+    else:
+        print(f"[BrightData] Snapshot zaman aşımı ({max_wait_sec}s): {snapshot_id}")
+        return None
+
+    snap = client.get(
+        f"https://api.brightdata.com/datasets/v3/snapshot/{snapshot_id}?format=json",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=60.0,
+    )
+    if snap.status_code != 200:
+        print(f"[BrightData Snapshot] HTTP {snap.status_code}: {snap.text[:200]}")
+        return None
+    records = snap.json()
+    return records if isinstance(records, list) else None
+
+
+def _fetch_via_brightdata_profiles(
+    token: str,
+    cfg: dict[str, Any],
+    known_handles: set[str],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]] | None:
+    """
+    Phase 3 Bright Data Free Tier Engine (5,000 free profile records/month, no card).
+    Each profile record (gd_l1vikfch901nx3by4) returns:
+      - posts_count, external_url, biography, followers
+      - posts[] array containing the club's 12 latest posts (caption, datetime, image_url, url)!
+    Budget math: 75 clubs x 2 runs/day x 30 days = 4,500 records/mo (< 5,000 FREE/mo!).
+    When >80 clubs, scans A-tier daily + B-tier every 2 days to stay strictly <= 160/day.
+    Returns (extracted_events, delta_clubs_for_apify_carousel) or None on API failure.
     """
     dataset_id = os.getenv("BRIGHTDATA_IG_PROFILE_DATASET_ID", "gd_l1vikfch901nx3by4").strip()
     day_num = dt.datetime.now(dt.timezone.utc).timetuple().tm_yday
     clubs = cfg.get("clubs", [])
-    target_clubs = [
-        c for idx, c in enumerate(clubs)
-        if str(c.get("tier") or "B").upper() == "A" or (idx % 2 == day_num % 2)
-    ][:155]
+    if len(clubs) <= 80:
+        target_clubs = list(clubs)
+    else:
+        target_clubs = [
+            c for idx, c in enumerate(clubs)
+            if str(c.get("tier") or "B").upper() == "A" or (idx % 2 == day_num % 2)
+        ][:80]
 
     if not target_clubs:
-        return []
+        return [], []
 
-    print(f"[BrightData Delta] {len(target_clubs)} kulüp profili (posts_count + bioUrl) sorgulanıyor...")
+    print(f"[BrightData Profiles] {len(target_clubs)} kulüp profili + son 12 gönderi çekiliyor...")
     payload = [{"url": f"https://www.instagram.com/{c['handle']}/"} for c in target_clubs]
-    api_url = (
-        f"https://api.brightdata.com/datasets/v3/scrape"
-        f"?dataset_id={dataset_id}&format=json&include_errors=false"
-    )
     club_by_handle = {c["handle"].lower(): c for c in clubs}
-    changed_clubs: list[dict[str, Any]] = []
+    collected: list[dict[str, Any]] = []
+    delta_clubs: list[dict[str, Any]] = []
+    discovered_handles: set[str] = set()
     updated_meta = False
+    today = dt.date.today()
 
     try:
-        with httpx.Client(timeout=150.0) as client:
-            res = client.post(
-                api_url,
-                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-                json=payload,
-            )
-            if res.status_code != 200:
-                print(f"[BrightData Delta] HTTP {res.status_code}: {res.text[:220]}")
-                return None
-            records = res.json()
-            if not isinstance(records, list):
+        with httpx.Client(timeout=180.0) as client:
+            records = _trigger_brightdata_snapshot(client, token, dataset_id, payload)
+            if records is None:
                 return None
 
+            recent_posts_checked = 0
+            candidates_passed = 0
             for rec in records:
                 handle = str(rec.get("account") or rec.get("username") or "").lower().lstrip("@")
                 if handle not in club_by_handle:
                     continue
                 club = club_by_handle[handle]
-                new_posts = int(rec.get("posts_count") or rec.get("media_count") or 0)
-                old_posts = int(club.get("postsCount") or 0)
+                new_posts_cnt = int(rec.get("posts_count") or rec.get("media_count") or 0)
+                old_posts_cnt = int(club.get("postsCount") or 0)
                 new_bio = str(rec.get("external_url") or "").strip()
 
                 if new_bio and new_bio != club.get("bioUrl"):
                     club["bioUrl"] = new_bio
                     updated_meta = True
 
-                if new_posts > old_posts and old_posts > 0:
-                    delta = min(new_posts - old_posts, 5)
-                    club_copy = dict(club)
-                    club_copy["_delta_posts"] = delta
-                    changed_clubs.append(club_copy)
-
-                if new_posts > 0 and new_posts != old_posts:
-                    club["postsCount"] = new_posts
-                    if new_posts > old_posts:
-                        club["lastPostDate"] = dt.date.today().isoformat()
-                        club["tier"] = "A"
+                posts_increased = new_posts_cnt > old_posts_cnt and old_posts_cnt > 0
+                if new_posts_cnt > 0 and new_posts_cnt != old_posts_cnt:
+                    club["postsCount"] = new_posts_cnt
                     updated_meta = True
+
+                embedded_posts = rec.get("posts") or []
+                newest_date_str = str(club.get("lastPostDate") or "")
+                found_in_embedded = False
+
+                for p in embedded_posts:
+                    if not isinstance(p, dict):
+                        continue
+                    caption = str(p.get("caption") or "")
+                    post_url = str(p.get("url") or f"https://www.instagram.com/{handle}/")
+                    image_url = p.get("image_url") or p.get("thumbnail")
+                    ts_raw = str(p.get("datetime") or p.get("timestamp") or "")[:10] or None
+
+                    if ts_raw and ts_raw > newest_date_str:
+                        newest_date_str = ts_raw
+
+                    discovered_handles.update(_extract_collab_and_mentions(p, caption))
+
+                    # Skip pinned/old posts older than 14 days
+                    if ts_raw:
+                        try:
+                            if (today - dt.date.fromisoformat(ts_raw)).days > 14:
+                                continue
+                        except ValueError:
+                            pass
+
+                    recent_posts_checked += 1
+                    if not passes_regex_pre_filter(caption):
+                        continue
+
+                    candidates_passed += 1
+                    ev = _process_raw_ig_record(
+                        handle=handle,
+                        caption=caption,
+                        post_url=post_url,
+                        image_url=image_url,
+                        bio_url=new_bio or str(club.get("bioUrl") or ""),
+                        club_map=club_by_handle,
+                        source_platform="instagram_brightdata",
+                        published_at=ts_raw,
+                    )
+                    if ev:
+                        collected.append(ev)
+                        found_in_embedded = True
+
+                if newest_date_str and newest_date_str != club.get("lastPostDate"):
+                    club["lastPostDate"] = newest_date_str
+                    try:
+                        club["tier"] = "A" if (today - dt.date.fromisoformat(newest_date_str)).days <= 45 else "B"
+                    except ValueError:
+                        pass
+                    updated_meta = True
+
+                # Only ask Apify to inspect carousel slides if posts_count increased & embedded single image wasn't enough
+                if posts_increased and not found_in_embedded:
+                    has_recent_carousel = any(
+                        isinstance(p, dict)
+                        and str(p.get("content_type") or "").lower() == "carousel"
+                        and passes_regex_pre_filter(str(p.get("caption") or ""))
+                        for p in embedded_posts
+                    )
+                    if has_recent_carousel:
+                        delta_clubs.append(club)
 
         if updated_meta:
             _save_clubs_config(cfg)
+        if discovered_handles:
+            _record_discovered_handles(discovered_handles, known_handles)
+
         print(
-            f"[BrightData Delta] {len(target_clubs)} profil kontrol edildi -> "
-            f"{len(changed_clubs)} kulüpte yeni gönderi artışı tespit edildi!"
+            f"[BrightData Profiles] {len(records)} profil -> {recent_posts_checked} son 14 gün gönderisi -> "
+            f"{candidates_passed} aday VLM ile incelendi -> {len(collected)} yarışma bulundu "
+            f"({len(delta_clubs)} karusel Apify'a devredildi)."
         )
-        return changed_clubs
+        return collected, delta_clubs
     except Exception as exc:
-        print(f"[BrightData Delta] Hata: {exc}")
+        print(f"[BrightData Profiles] Hata: {exc}")
         return None
 
 
@@ -669,34 +786,36 @@ def fetch_todays_clubs_via_brightdata() -> list[dict[str, Any]]:
     todays_clubs, posts_per_club = _get_todays_clubs(cfg)
     results: list[dict[str, Any]] = []
 
-    if brightdata_token and apify_token:
-        delta_clubs = _fetch_brightdata_profile_deltas(brightdata_token, cfg)
-        if delta_clubs is not None:
-            if delta_clubs:
-                results.extend(
-                    _fetch_via_apify(
-                        apify_token,
-                        delta_clubs,
-                        posts_per_club=3,
-                        newer_than="4 days",
-                        known_handles=known_handles,
+    if brightdata_token:
+        bd_res = _fetch_via_brightdata_profiles(brightdata_token, cfg, known_handles)
+        if bd_res is not None:
+            bd_events, carousel_delta_clubs = bd_res
+            results.extend(bd_events)
+            if apify_token:
+                if carousel_delta_clubs:
+                    results.extend(
+                        _fetch_via_apify(
+                            apify_token,
+                            carousel_delta_clubs,
+                            posts_per_club=3,
+                            newer_than="4 days",
+                            known_handles=known_handles,
+                        )
                     )
-                )
-            else:
-                print("[Delta-Gating] Bugün yeni gönderi artışı yok -> Apify kotası 0 harcandı!")
-        else:
-            # Graceful fallback if Bright Data returned an error
+                else:
+                    print("[Delta-Gating] Bright Data tüm gönderileri okudu -> Apify profil kotası 0 harcandı!")
+                results.extend(_fetch_via_apify_hashtags(apify_token, known_handles))
+        elif apify_token:
+            # Graceful fallback if Bright Data temporarily fails
             results.extend(
                 _fetch_via_apify(apify_token, todays_clubs, posts_per_club, "4 days", known_handles)
             )
-        results.extend(_fetch_via_apify_hashtags(apify_token, known_handles))
+            results.extend(_fetch_via_apify_hashtags(apify_token, known_handles))
     elif apify_token:
         results.extend(
             _fetch_via_apify(apify_token, todays_clubs, posts_per_club, "4 days", known_handles)
         )
         results.extend(_fetch_via_apify_hashtags(apify_token, known_handles))
-    elif brightdata_token:
-        results.extend(_fetch_via_brightdata_posts(brightdata_token, todays_clubs, posts_per_club, known_handles))
     else:
         print("[IG] APIFY_API_TOKEN veya BRIGHTDATA_API_TOKEN tanımlı değil; kulüp taraması atlandı.")
 
